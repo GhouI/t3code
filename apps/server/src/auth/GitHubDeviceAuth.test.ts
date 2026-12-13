@@ -149,6 +149,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))("GitHubDe
         bearerRequest(access.access_token),
       );
       expect(session.subject).toBe("github:ghoui");
+      expect(
+        (yield* environmentAuth.getSessionState(bearerRequest(access.access_token))).githubLogin,
+      ).toBe("ghoui");
       const [listed] = yield* environmentAuth.listClientSessions(session.sessionId);
       expect(listed?.client.label).toBe("GitHub @GhouI");
       const reused = yield* environmentAuth

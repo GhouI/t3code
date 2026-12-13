@@ -21725,6 +21725,8 @@
   "5d79960ab601b701": "Choose shortcut",
   "18600b36873c0a35": "T3 Code home",
   "99f46e23a1f4d92b": "Account and settings",
+  "d2c20085884a0792": ["Account and settings for @", ["login"]],
+  "2586e72929ba1a82": ["Signed in as @", ["login"]],
   "aba2fe3ecdb4e1ed": [
     [
       "count",

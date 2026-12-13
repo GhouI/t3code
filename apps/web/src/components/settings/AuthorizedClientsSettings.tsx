@@ -79,6 +79,7 @@ import {
   endpointShareHint,
 } from "./ConnectionsSettings.logic";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { GitHubAvatar } from "../GitHubAvatar";
 import { GitHubIcon } from "../Icons";
 import { SettingsRow } from "./settingsLayout";
 
@@ -550,6 +551,7 @@ const ConnectedClientListRow = memo(function ConnectedClientListRow({
     clientSession.client.browser ?? null,
     clientSession.client.ipAddress ?? null,
   ].filter((value): value is string => value !== null);
+  const githubLogin = githubLoginFromAuthSubject(clientSession.subject);
   const primaryLabel =
     clientSession.client.label ??
     ([clientSession.client.os, clientSession.client.browser].filter(Boolean).join(" · ") ||
@@ -565,8 +567,18 @@ const ConnectedClientListRow = memo(function ConnectedClientListRow({
               dotClassName={isLive ? "bg-success" : "bg-muted-foreground/30"}
               pingClassName={isLive ? "bg-success/60 duration-2000" : null}
             />
-            {githubLoginFromAuthSubject(clientSession.subject) !== undefined ? (
-              <GitHubIcon aria-label={gt`Signed in with GitHub`} className="size-3.5 shrink-0" />
+            {githubLogin !== undefined ? (
+              <GitHubAvatar
+                login={githubLogin}
+                alt={gt`Signed in with GitHub`}
+                className="size-4"
+                fallback={
+                  <GitHubIcon
+                    aria-label={gt`Signed in with GitHub`}
+                    className="size-3.5 shrink-0"
+                  />
+                }
+              />
             ) : null}
             <h3 className="text-sm font-medium text-foreground">{primaryLabel}</h3>
             {clientSession.current ? (

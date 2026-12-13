@@ -209,6 +209,13 @@ export function githubLoginFromAuthSubject(subject: string): string | undefined 
     : undefined;
 }
 
+/**
+ * A GitHub account's profile picture, by login: GitHub redirects it to the avatar CDN, so it
+ * needs no API call or token. 64px covers the small avatars clients draw at 2x.
+ */
+export const githubAvatarUrl = (login: string): string =>
+  `https://github.com/${encodeURIComponent(login)}.png?size=64`;
+
 // GitHub logins: letters, digits and single inner hyphens, at most 39 characters.
 const GITHUB_LOGIN_PATTERN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
 export const isGitHubLogin = (value: string): boolean => GITHUB_LOGIN_PATTERN.test(value);
@@ -605,6 +612,8 @@ export const AuthSessionState = Schema.Struct({
   /** This client's own session, so it can tell what it did from what another client did. */
   sessionId: Schema.optionalKey(AuthSessionId),
   expiresAt: Schema.optionalKey(Schema.DateTimeUtc),
+  /** The GitHub login this session signed in with. Absent for other sessions and older servers. */
+  githubLogin: Schema.optionalKey(TrimmedNonEmptyString),
 });
 export type AuthSessionState = typeof AuthSessionState.Type;
 
