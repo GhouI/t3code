@@ -23,7 +23,8 @@ import { isElectron } from "../../env";
 import { cn } from "../../lib/utils";
 import { navigateHistory, useCanNavigateHistory } from "../../navigationHistory";
 import { useThreadShell } from "../../state/entities";
-import { useSidebar } from "../ui/sidebar";
+import { SidebarMenu, useSidebar } from "../ui/sidebar";
+import { SidebarUpdatePill } from "../sidebar/SidebarUpdatePill";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 function useTabPresentation(href: string): { title: string; icon: typeof SquarePenIcon } {
@@ -199,7 +200,6 @@ export function CapyWindowTabs() {
         role="tablist"
         aria-label={gt`Open tabs`}
         className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden pr-2"
-        style={{ paddingRight: "var(--workspace-native-controls-inset)" }}
       >
         {tabs.map((tab) => (
           <WindowTabButton
@@ -217,6 +217,15 @@ export function CapyWindowTabs() {
           <PlusIcon className="size-4" />
         </StripIconButton>
       </div>
+      {isMobile ? null : (
+        <SidebarMenu
+          className="ml-auto max-w-64 shrink-0 flex-row items-center [-webkit-app-region:no-drag]"
+          style={{ marginRight: "calc(0.5rem + var(--workspace-native-controls-inset))" }}
+          data-capy-strip-update=""
+        >
+          <SidebarUpdatePill />
+        </SidebarMenu>
+      )}
     </div>
   );
 }

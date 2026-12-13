@@ -309,6 +309,8 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
 });
 
 export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
+  // On desktop the update indicator sits at the top right of the window strip instead.
+  const { isMobile } = useSidebarMobile();
   return (
     <SidebarFooter>
       {/* Half the footer's gap: the icon buttons below already have space above their icons. */}
@@ -319,7 +321,7 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
       </div>
       <SidebarMenu className="flex-row items-center empty:hidden" data-capy-footer-notices="">
         <SidebarThreadUndoNotice />
-        <SidebarUpdatePill />
+        {isMobile ? <SidebarUpdatePill /> : null}
       </SidebarMenu>
       <SidebarUtilityMenu />
     </SidebarFooter>
