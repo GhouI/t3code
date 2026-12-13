@@ -12,6 +12,77 @@ export const DRIVE_LIST_MAX_FILES = 2_000;
 /** Memory notes live in this folder of a scope, one markdown file each. */
 export const DRIVE_MEMORY_FOLDER = "memory";
 
+/** Every thread on this machine. */
+export const PERSONAL_DRIVE_SCOPE = "personal";
+/** Shared by every project on this machine, the local stand-in for an organization drive. */
+export const WORKSPACE_DRIVE_SCOPE = "workspace";
+
+const driveScopePart = (id: string) => id.replaceAll(/[^A-Za-z0-9_.-]/g, "_");
+/** Every thread in a project. */
+export const projectDriveScope = (projectId: string) => `project-${driveScopePart(projectId)}`;
+/** The user's own notes for one project, apart from what the project's threads share. */
+export const personalProjectDriveScope = (projectId: string) =>
+  `personal-project-${driveScopePart(projectId)}`;
+/** A Captain and the crew it delegates to. */
+export const captainDriveScope = (threadId: string) => `captain-${driveScopePart(threadId)}`;
+
+/** Memory text a turn carries at most; older notes past it are listed by path only. */
+export const AGENT_MEMORY_MAX_BYTES = 8 * 1024;
+
+/**
+ * The scopes whose memories a thread's agent receives: its Captains' (the thread itself, then
+ * its parent and root, when they lead a crew), its project's, then the Everywhere notes.
+ */
+export function agentMemoryScopes(input: {
+  readonly projectId: string | null;
+  readonly threadIds: ReadonlyArray<string>;
+}): ReadonlyArray<string> {
+  const scopes = [
+    ...input.threadIds.map(captainDriveScope),
+    ...(input.projectId === null ? [] : [projectDriveScope(input.projectId)]),
+    PERSONAL_DRIVE_SCOPE,
+  ];
+  return [...new Set(scopes)];
+}
+
+export interface AgentMemoryCandidate {
+  readonly scope: string;
+  readonly path: string;
+  readonly updatedAt: string;
+  readonly text: string;
+}
+
+/**
+ * Newest first, whole notes only, until `maxBytes` of text is used; the rest are left for the
+ * agent to open by path. A note that alone is too large never blocks the older ones after it.
+ */
+export function selectAgentMemories<Memory extends AgentMemoryCandidate>(
+  memories: ReadonlyArray<Memory>,
+  maxBytes: number = AGENT_MEMORY_MAX_BYTES,
+): { readonly included: ReadonlyArray<Memory>; readonly omitted: ReadonlyArray<Memory> } {
+  const encoder = new TextEncoder();
+  const included: Array<Memory> = [];
+  const omitted: Array<Memory> = [];
+  let used = 0;
+  const ordered = [...memories].sort(
+    (a, b) =>
+      b.updatedAt.localeCompare(a.updatedAt) ||
+      a.scope.localeCompare(b.scope) ||
+      a.path.localeCompare(b.path),
+  );
+  for (const memory of ordered) {
+    const size = encoder.encode(memory.text.trim()).byteLength;
+    if (size === 0) continue;
+    if (used + size <= maxBytes) {
+      included.push(memory);
+      used += size;
+    } else {
+      omitted.push(memory);
+    }
+  }
+  return { included, omitted };
+}
+
 export const DriveScopeId = TrimmedNonEmptyString.check(
   Schema.isMaxLength(200),
   Schema.isPattern(/^[A-Za-z0-9][A-Za-z0-9_.-]*$/),

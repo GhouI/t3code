@@ -3,7 +3,6 @@ import type { IssueCandidatesTarget } from "@t3tools/client-runtime/state/issues
 import {
   ISSUE_CANDIDATES_QUERY_MAX_LENGTH,
   type EnvironmentId,
-  type IssueInvolvement,
   type IssueListState,
   type ProjectId,
 } from "@t3tools/contracts";
@@ -12,6 +11,7 @@ import { T, useGT, plural, part } from "gt-react";
 import { useState, type ReactNode } from "react";
 
 import { CapyMenuIconButton } from "~/components/capy/CapyListKit";
+import type { IssueWho } from "./issueListPreferences";
 import {
   Menu,
   MenuCheckboxItem,
@@ -47,9 +47,9 @@ export function IssueFiltersMenu(props: {
   state: IssueListState;
   stateOptions: ReadonlyArray<PullRequestFilterOption<IssueListState>>;
   onState: (state: IssueListState) => void;
-  involvement: IssueInvolvement;
-  involvementOptions: ReadonlyArray<PullRequestFilterOption<IssueInvolvement>>;
-  onInvolvement: (involvement: IssueInvolvement) => void;
+  involvement: IssueWho;
+  involvementOptions: ReadonlyArray<PullRequestFilterOption<IssueWho>>;
+  onInvolvement: (involvement: IssueWho) => void;
   scopes: ReadonlyArray<IssueCandidatesTarget>;
   labels: ReadonlyArray<string>;
   onLabels: (labels: ReadonlyArray<string>) => void;
@@ -67,7 +67,8 @@ export function IssueFiltersMenu(props: {
   const [open, setOpen] = useState(false);
   const count = [
     props.state !== "open",
-    props.involvement !== "all",
+    // "For you" is the default and shows as chips of its own.
+    props.involvement !== "all" && props.involvement !== "for-you",
     props.hiddenProjects.size > 0,
     props.assignee,
     props.host,

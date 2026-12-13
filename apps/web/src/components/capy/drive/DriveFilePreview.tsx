@@ -1,7 +1,7 @@
 import type { EnvironmentId } from "@t3tools/contracts";
 import { formatBytes } from "@t3tools/shared/formatBytes";
 import { useGT } from "gt-react";
-import { CopyIcon, PencilIcon, Trash2Icon, XIcon } from "lucide-react";
+import { CopyIcon, LinkIcon, PencilIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useState } from "react";
 
 import { useAssetUrlState } from "../../../assets/assetUrls";
@@ -14,7 +14,11 @@ import { CapyTextButton } from "../CapyListKit";
 import { CapyEmpty, CapyIconButton } from "../CapyPage";
 import { DriveAge, DriveFileIcon } from "./DriveTable";
 import { fileName, isImagePath, isMarkdownPath } from "./driveFiles";
+import { useCopyDriveLink } from "./driveLinks";
 import { driveDeleteFile, driveReadFile, driveWriteFile } from "./driveState";
+
+// Memory notes open with YAML front matter, which markdown would show as a heading.
+const FRONT_MATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/;
 
 /** One drive file: rendered markdown, text, or an image, with edit and delete. */
 export function DriveFilePreview({
@@ -37,6 +41,7 @@ export function DriveFilePreview({
   const writeFile = useAtomCommand(driveWriteFile);
   const deleteFile = useAtomCommand(driveDeleteFile);
   const { copyToClipboard, isCopied } = useCopyToClipboard();
+  const { copyLink, isCopied: isLinkCopied } = useCopyDriveLink();
   const [draft, setDraft] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const image = useAssetUrlState(
@@ -109,6 +114,11 @@ Threads that use this file will no longer find it.`,
               onClick={() => copyToClipboard(absolutePath, undefined)}
             />
             <CapyIconButton
+              label={isLinkCopied ? gt`Copied` : gt`Copy link`}
+              icon={LinkIcon}
+              onClick={() => copyLink(environmentId, scope, path)}
+            />
+            <CapyIconButton
               label={gt`Delete file`}
               icon={Trash2Icon}
               onClick={() => void remove()}
@@ -150,7 +160,7 @@ Threads that use this file will no longer find it.`,
           )
         ) : isMarkdownPath(path) ? (
           <ChatMarkdown
-            text={data.contents}
+            text={data.contents.replace(FRONT_MATTER, "")}
             cwd={scopePath ?? undefined}
             environmentId={environmentId}
             className="mx-auto max-w-3xl px-6 py-5"

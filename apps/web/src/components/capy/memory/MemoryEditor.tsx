@@ -1,4 +1,4 @@
-import { DRIVE_MEMORY_FOLDER, type EnvironmentId } from "@t3tools/contracts";
+import { DRIVE_MEMORY_FOLDER, PERSONAL_DRIVE_SCOPE, type EnvironmentId } from "@t3tools/contracts";
 import { useGT } from "gt-react";
 import { Trash2Icon, XIcon } from "lucide-react";
 import { useState } from "react";
@@ -10,7 +10,7 @@ import { useAtomCommand } from "../../../state/use-atom-command";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../../ui/select";
 import { CapyTextButton } from "../CapyListKit";
 import { CapyEmpty, CapyIconButton } from "../CapyPage";
-import { type DriveScopeRow, PERSONAL_DRIVE_SCOPE } from "../drive/driveScopes";
+import type { DriveScopeRow } from "../drive/driveScopes";
 import {
   driveDeleteFile,
   driveListFiles,

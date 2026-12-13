@@ -3281,6 +3281,26 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         DateTime.toEpochMillis(untaggedShell.updatedAt),
       );
 
+      // A Captain profile reaches the shell and leaves it again, without counting as activity.
+      const captain = { name: "Luka", avatar: 3 };
+      for (const [step, value] of [
+        ["set", captain],
+        ["clear", null],
+      ] as const) {
+        yield* orchestrator.dispatch({
+          type: "thread.captain.set",
+          commandId: CommandId.make(`runtime-layer-lifecycle-captain-${step}`),
+          threadId,
+          captain: value,
+        });
+        const captainShell = shellOf(yield* orchestrator.getShellSnapshot());
+        assert.deepEqual(captainShell.captain ?? null, value, step);
+        assert.equal(
+          DateTime.toEpochMillis(captainShell.updatedAt),
+          DateTime.toEpochMillis(untaggedShell.updatedAt),
+        );
+      }
+
       const group = { id: "handoff", name: "Remote work" };
       const setGroup = (commandId: string, expectedGroup: typeof group | null = null) =>
         orchestrator.dispatch({

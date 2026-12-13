@@ -49,6 +49,9 @@ import {
   matchesPullRequestQuery,
   rankPullRequestMatches,
 } from "../pullRequest/pullRequestList.logic";
+import { crewCaptainId } from "../../capy/captains.logic";
+import { useDriveMentionFiles } from "../capy/drive/driveMentions";
+import { threadDriveScopes } from "../capy/drive/driveMentions.logic";
 import type { ComposerCommandItem } from "./ComposerCommandMenu";
 import { matchComposerModelItems } from "./composerModelMentions";
 import type { ModelEsque } from "./providerIconUtils";
@@ -70,6 +73,7 @@ export function useComposerMenuItems({
   linkedEnvironments,
   gitCwd,
   activeThreadId,
+  activeProjectId,
   pullRequestProjectId,
   pullRequestRepository,
   threadPullRequests,
@@ -90,6 +94,8 @@ export function useComposerMenuItems({
   readonly linkedEnvironments: ReadonlyMap<EnvironmentId, string>;
   readonly gitCwd: string | null;
   readonly activeThreadId: ThreadId | null;
+  /** The thread's project, whose drives `@` offers files from. */
+  readonly activeProjectId: ProjectId | null;
   readonly pullRequestProjectId: ProjectId | null;
   readonly pullRequestRepository: string | null;
   readonly threadPullRequests: ReadonlyArray<ThreadPullRequestLink> | undefined;
@@ -151,6 +157,33 @@ export function useComposerMenuItems({
     },
     messages,
   );
+
+  const activeShell = environmentThreadShells.find(
+    (shell) => shell.environmentId === environmentId && shell.id === activeThreadId,
+  );
+  const captainId = activeShell === undefined ? null : crewCaptainId(activeShell);
+  const driveFiles = useDriveMentionFiles({
+    enabled: isPathTrigger && questionAttachmentTarget === null,
+    environmentId,
+    scopes: threadDriveScopes({
+      projectId: activeProjectId,
+      captainThreadIds: [activeThreadId, captainId].filter((id) => id !== null),
+    }),
+    scopeLabel: (scope) => {
+      const project = projects.find(
+        (candidate) =>
+          candidate.environmentId === environmentId && candidate.id === activeProjectId,
+      );
+      if (scope.startsWith("captain-")) return gt`Captain's drive`;
+      if (scope.startsWith("personal-project-") && project) {
+        return gt`Your drive in ${{ project: project.title }}`;
+      }
+      if (scope.startsWith("project-") && project) return project.title;
+      if (scope === "workspace") return gt`Workspace`;
+      return gt`Your drive`;
+    },
+    query: pathTriggerQuery,
+  });
 
   const pullRequestListTargets =
     composerTriggerKind !== "pull-request" ||
@@ -250,6 +283,15 @@ export function useComposerMenuItems({
           ...item,
           pathKind: "directory" as const,
           searchTarget: { environmentId, cwd: gitCwd, query: composerTrigger.query.trim() },
+        })),
+        ...driveFiles.map((file) => ({
+          id: `drive:${file.scope}:${file.absolutePath}`,
+          type: "path" as const,
+          path: file.absolutePath,
+          pathKind: "file" as const,
+          searchTarget: { environmentId, cwd: gitCwd, query: composerTrigger.query.trim() },
+          label: file.name.normalize("NFC"),
+          description: gt`Drive · ${{ drive: file.scopeLabel }}`,
         })),
         ...workspaceEntries.entries.map((entry) => ({
           id: `path:${entry.kind}:${entry.path}`,

@@ -45,7 +45,7 @@ import { formatRelativeTimeLabel } from "../timestampFormat";
 import { type Project, type SidebarThreadSummary, type Thread } from "../types";
 
 export const RECENT_THREAD_LIMIT = 12;
-export const ITEM_ICON_CLASS = "size-4 text-icon-muted";
+export const ITEM_ICON_CLASS = "size-3.5 text-icon-muted";
 export const ADDON_ICON_CLASS = "size-4";
 
 export function buildLinkedThreadActionItems(
@@ -862,6 +862,8 @@ export function getCommandPaletteMode(input: {
 export function buildRootGroups(
   input: {
     actionItems: ReadonlyArray<CommandPaletteActionItem | CommandPaletteSubmenuItem>;
+    /** Capy's "Go to" pages, between the actions and the recent threads. */
+    navigationItems?: ReadonlyArray<CommandPaletteActionItem>;
     recentThreadItems: ReadonlyArray<CommandPaletteActionItem>;
   },
   resolve: MessageResolver = m,
@@ -869,6 +871,13 @@ export function buildRootGroups(
   const groups: CommandPaletteGroup[] = [];
   if (input.actionItems.length > 0) {
     groups.push({ value: "actions", label: resolve(msg("Actions")), items: input.actionItems });
+  }
+  if (input.navigationItems && input.navigationItems.length > 0) {
+    groups.push({
+      value: "navigation",
+      label: resolve(msg({ context: "command palette group of pages" })`Go to`),
+      items: input.navigationItems,
+    });
   }
   if (input.recentThreadItems.length > 0) {
     groups.push({

@@ -624,6 +624,41 @@ describe("sidebar thread click", () => {
   });
 });
 
+describe("sidebar Captains", () => {
+  it("lists a Captain in its own section and keeps it and its crew out of Threads", async () => {
+    const activeProject = project("active");
+    const [captainBase, crewBase, plain] = [0, 1, 2].map((index) =>
+      threadShell(activeProject.id, index),
+    );
+    const captain = {
+      ...captainBase!,
+      source: { ...captainBase!.source, captain: { name: "Luka", avatar: 3 } },
+    };
+    const crew = {
+      ...crewBase!,
+      source: { ...crewBase!.source, launchedBy: captain.id },
+    };
+    vi.mocked(useProjects).mockReturnValue([activeProject]);
+    vi.mocked(useQuietThreadShells).mockReturnValue([captain, crew, plain!]);
+    vi.mocked(useThreadRouteTarget).mockReturnValue(null);
+    await using _screen = await render(
+      <SidebarProvider>
+        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+      </SidebarProvider>,
+      { router: "/" },
+    );
+
+    const rows = () =>
+      Array.from(document.querySelectorAll("[data-thread-item]"), (row) =>
+        row.getAttribute("data-thread-item"),
+      );
+    await expect.poll(rows).toEqual([`local:${plain!.id}`]);
+    const captainRow = document.querySelector(`[data-captain-row="local:${captain.id}"]`);
+    expect(captainRow?.textContent).toContain("Luka");
+    expect(captainRow?.textContent).toContain("1 crew");
+  });
+});
+
 describe("sidebar settled pagination", () => {
   it("retries a failed page without revealing another one", async () => {
     // Threads below `loaded` are listed; a page past them fails while `failing` is set.

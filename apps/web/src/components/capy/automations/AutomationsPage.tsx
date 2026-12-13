@@ -53,7 +53,9 @@ import {
   CapySegmented,
   CapyToolbar,
 } from "../CapyPage";
+import { webhookFilterDrafts } from "@t3tools/client-runtime/scheduled-task-webhook";
 import { AUTOMATION_TEMPLATES, type AutomationTemplate } from "./automationTemplates";
+import { IntegrationSetupDialog } from "./IntegrationSetupDialog";
 
 type AutomationsView = "mine" | "all" | "scheduled";
 
@@ -323,6 +325,12 @@ function TemplateBadges({ template }: { template: AutomationTemplate }) {
   return (
     <>
       <CapyBadge icon={Icon}>{label}</CapyBadge>
+      {template.setup && template.draft?.scheduleMode === "webhook" ? (
+        <CapyBadge icon={WebhookIcon}>{gt`Webhook`}</CapyBadge>
+      ) : null}
+      {template.setup && template.draft?.scheduleMode === "interval" ? (
+        <CapyBadge icon={ClockIcon}>{gt`Every hour`}</CapyBadge>
+      ) : null}
       {template.draft ? null : <CapyBadge>{gt`Coming soon`}</CapyBadge>}
     </>
   );
@@ -341,6 +349,7 @@ export function AutomationsPage() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [editor, setEditor] = useState<EditorState | null>(null);
+  const [setup, setSetup] = useState<AutomationTemplate | null>(null);
 
   const creationEnvironmentId =
     primaryEnvironmentId !== null && connectedIds.includes(primaryEnvironmentId)
@@ -361,6 +370,17 @@ export function AutomationsPage() {
       task: null,
       ...(template ? { template } : {}),
     });
+  };
+
+  const templateDraft = (template: AutomationTemplate): Partial<DraftState> => ({
+    ...template.draft,
+    title: messages(template.title),
+    prompt: template.promptTemplate ?? messages(template.prompt),
+    ...(template.filters ? { filters: webhookFilterDrafts(template.filters) } : {}),
+  });
+  const openTemplate = (template: AutomationTemplate) => {
+    if (template.setup && creationEnvironmentId !== null && canCreate) setSetup(template);
+    else openCreate(templateDraft(template));
   };
 
   const normalizedQuery = query.trim().toLowerCase();
@@ -478,16 +498,7 @@ export function AutomationsPage() {
                     title={messages(template.title)}
                     description={messages(template.description)}
                     footer={<TemplateBadges template={template} />}
-                    {...(draft
-                      ? {
-                          onClick: () =>
-                            openCreate({
-                              ...draft,
-                              title: messages(template.title),
-                              prompt: messages(template.prompt),
-                            }),
-                        }
-                      : {})}
+                    {...(draft ? { onClick: () => openTemplate(template) } : {})}
                   />
                 );
               })}
@@ -495,6 +506,18 @@ export function AutomationsPage() {
           </CapyGroup>
         ) : null}
       </CapyScroll>
+      {/* The setup panel steps aside while the editor is open, then shows the saved task. */}
+      {setup && !editor && creationEnvironmentId !== null ? (
+        <SettingsScopeProvider search={EMPTY_SCOPE_SEARCH} onChange={ignoreScopeChange}>
+          <IntegrationSetupDialog
+            environmentId={creationEnvironmentId}
+            template={setup}
+            onCreate={() => openCreate(templateDraft(setup))}
+            onEdit={(task) => setEditor({ environmentId: creationEnvironmentId, task })}
+            onClose={() => setSetup(null)}
+          />
+        </SettingsScopeProvider>
+      ) : null}
       {editor ? (
         <SettingsScopeProvider search={EMPTY_SCOPE_SEARCH} onChange={ignoreScopeChange}>
           <ScheduledTaskEditorDialog

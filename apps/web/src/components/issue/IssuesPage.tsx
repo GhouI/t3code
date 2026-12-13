@@ -15,11 +15,11 @@ import { issueTrackerDetailText } from "@t3tools/client-runtime/state/issue-trac
 import { issueEntryKey } from "@t3tools/client-runtime/state/issues";
 import type {
   EnvironmentId,
-  IssueInvolvement,
   IssueListCursors,
   IssueListInput,
   IssueListSort,
   IssueListState,
+  IssueState,
   IssueTrackerKind,
   IssueTrackerSummary,
   ProjectId,
@@ -31,11 +31,14 @@ import {
   CircleCheckIcon,
   ClockIcon,
   FolderGit2Icon,
+  InboxIcon,
   LayersIcon,
+  ListIcon,
   PenLineIcon,
   Plug2Icon,
   SearchIcon,
   SlidersVerticalIcon,
+  SquareKanbanIcon,
   TagIcon,
   UserCheckIcon,
   UserRoundIcon,
@@ -62,13 +65,11 @@ import {
 import {
   issueListPreferences,
   writeIssueListPreferences,
+  type IssueListLayout,
   type IssueListPreferences,
+  type IssueWho,
 } from "~/components/issue/issueListPreferences";
-import {
-  IssueGlyph,
-  issueStatusRank,
-  issueTrackerPresentation,
-} from "~/components/issue/issuePresentation";
+import { IssueGlyph, issueTrackerPresentation } from "~/components/issue/issuePresentation";
 import { PullRequestDetailPanel } from "~/components/pullRequest/PullRequestDetailPanel";
 import { PullRequestMarkdownPanelContext } from "~/components/pullRequest/PullRequestMarkdown";
 import {
@@ -79,7 +80,20 @@ import {
 import { m, type MessageResolver, type Unresolved } from "~/i18n/messages";
 import { resolveFilterOptions } from "../pullRequest/pullRequestListOptions";
 import { IssueFiltersMenu } from "./IssueListFilterPickers";
-import { issueFilterProjects, issueListTargets, issueProjectKeys } from "./issuesSearch.logic";
+import {
+  createIssueAnswerUnion,
+  issueFilterProjects,
+  issueInvolvementsFor,
+  issueListTargets,
+  issueProjectKeys,
+} from "./issuesSearch.logic";
+import { IssueBoard } from "./IssueBoard";
+import {
+  issueBoardEntryKey,
+  issueStatusGroups,
+  withIssueStateOverrides,
+  type IssueStateOverride,
+} from "./issueBoard.logic";
 import { ISSUE_SAVED_VIEWS } from "./issueSavedViews";
 import { SavedViewsMenu } from "~/components/SavedViewsMenu";
 import { RightPanelTabs, type RightPanelTabsHandle } from "~/components/RightPanelTabs";
@@ -94,17 +108,29 @@ import {
   CapyEmptyState,
   CapyListSkeleton,
   CapyNotice,
-  CapyRadioMenu,
   CapyRefreshButton,
   CapySearchRow,
   CapyTextButton,
   useCapyFindShortcut,
 } from "~/components/capy/CapyListKit";
 import { WorkspacePageHeader } from "~/components/WorkspacePageHeader";
+import {
+  Menu,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuPopup,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+} from "~/components/ui/menu";
+import { CapyMenuIconButton } from "~/components/capy/CapyListKit";
+import { toastManager } from "~/components/ui/toast";
+import { readableFailure } from "~/components/pullRequest/pullRequestDetail.logic";
 import { PanelLayoutControls } from "~/components/chat/PanelLayoutControls";
 import { SidebarInset } from "~/components/ui/sidebar";
 import { isCommandPaletteOpen } from "~/commandPaletteBus";
 import { isElectron } from "~/env";
+import { cn } from "~/lib/utils";
 import { useActiveCopyReferenceReader } from "~/hooks/useActiveCopyReferenceTarget";
 import { useLiveRefresh } from "~/hooks/useLiveRefresh";
 import { copyActiveReference } from "~/lib/copyThreadReference";
@@ -126,7 +152,7 @@ import { useAtomCommand } from "~/state/use-atom-command";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { useProjects } from "~/state/entities";
 import { useEnvironments, useIssuesSupported } from "~/state/environments";
-import { issueEnvironment, useIssueList } from "~/state/issues";
+import { issueEnvironment, refreshIssueLists, useIssueList } from "~/state/issues";
 import { useDebouncedValue } from "~/state/queries";
 import { primaryServerKeybindingsAtom } from "~/state/server";
 import { TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR } from "~/components/chat/composerFocusRedirect";
@@ -148,11 +174,12 @@ const STATE_TABS = [
 ] as const satisfies ReadonlyArray<Unresolved<PullRequestFilterOption<IssueListState>>>;
 
 const INVOLVEMENT_TABS = [
+  { value: "for-you", label: msg("For you"), Icon: InboxIcon },
   { value: "all", label: msg({ context: "issue filter" })`Everyone`, Icon: UsersIcon },
   { value: "assigned", label: msg("Assigned to me"), Icon: UserCheckIcon },
   { value: "authored", label: msg("Opened by me"), Icon: PenLineIcon },
   { value: "mentioned", label: msg("Mentioning me"), Icon: AtSignIcon },
-] as const satisfies ReadonlyArray<Unresolved<PullRequestFilterOption<IssueInvolvement>>>;
+] as const satisfies ReadonlyArray<Unresolved<PullRequestFilterOption<IssueWho>>>;
 
 const SORT_OPTIONS = [
   { value: "updated", label: msg("Recently updated"), Icon: ClockIcon },
@@ -163,10 +190,76 @@ const SORT_OPTIONS = [
   },
 ] as const satisfies ReadonlyArray<Unresolved<PullRequestFilterOption<IssueListSort>>>;
 
+const LAYOUT_OPTIONS = [
+  { value: "list", label: msg({ context: "issue layout" })`List`, Icon: ListIcon },
+  { value: "board", label: msg({ context: "issue layout" })`Board`, Icon: SquareKanbanIcon },
+] as const satisfies ReadonlyArray<Unresolved<PullRequestFilterOption<"list" | IssueListLayout>>>;
+
+/** Display options: the layout, then the order, behind the toolbar's sliders button. */
+function IssueDisplayMenu({
+  layout,
+  order,
+  onLayout,
+  onOrder,
+}: {
+  layout: "list" | IssueListLayout;
+  order: IssueListSort;
+  onLayout: (layout: "list" | IssueListLayout) => void;
+  onOrder: (order: IssueListSort) => void;
+}) {
+  const gt = useGT();
+  const resolve = useMessages();
+  return (
+    <Menu>
+      <CapyMenuIconButton label={gt`Display options`} icon={SlidersVerticalIcon} />
+      <MenuPopup align="end" side="bottom">
+        <MenuGroup>
+          <MenuGroupLabel>
+            <T>Layout</T>
+          </MenuGroupLabel>
+          <MenuRadioGroup
+            value={layout}
+            onValueChange={(next) => onLayout(next === "board" ? "board" : "list")}
+          >
+            {resolveFilterOptions(LAYOUT_OPTIONS, resolve).map((option) => (
+              <MenuRadioItem key={option.value} value={option.value}>
+                <span className="flex min-w-0 items-center gap-2">
+                  <option.Icon aria-hidden className="size-3.5" />
+                  {option.label}
+                </span>
+              </MenuRadioItem>
+            ))}
+          </MenuRadioGroup>
+        </MenuGroup>
+        <MenuSeparator />
+        <MenuGroup>
+          <MenuGroupLabel>
+            <T>Order by</T>
+          </MenuGroupLabel>
+          <MenuRadioGroup
+            value={order}
+            onValueChange={(next) => onOrder(next === "created" ? "created" : "updated")}
+          >
+            {resolveFilterOptions(SORT_OPTIONS, resolve).map((option) => (
+              <MenuRadioItem key={option.value} value={option.value}>
+                <span className="flex min-w-0 items-center gap-2">
+                  <option.Icon aria-hidden className="size-3.5" />
+                  {option.label}
+                </span>
+              </MenuRadioItem>
+            ))}
+          </MenuRadioGroup>
+        </MenuGroup>
+      </MenuPopup>
+    </Menu>
+  );
+}
+
 const PAGE_SIZE = 50;
 const EMPTY_SET: ReadonlySet<string> = new Set();
 const EMPTY_RECORD = {} as const;
 const EMPTY_MAP = new Map<string, string>();
+const NO_OVERRIDES: ReadonlyMap<string, IssueStateOverride> = new Map();
 
 function getShortcutContext() {
   return {
@@ -219,40 +312,6 @@ function hostOptionsFor(
   ];
 }
 
-/**
- * Capy groups issues by status rather than by tracker: one section per workflow state, in
- * workflow order, each newest first by the chosen date.
- */
-function issueStatusGroups(rows: ReadonlyArray<EnvironmentIssueEntry>, order: IssueListSort) {
-  const byKey = new Map<
-    string,
-    { key: string; title: string; rank: number; closed: boolean; rows: EnvironmentIssueEntry[] }
-  >();
-  for (const row of rows) {
-    const key = `${row.state.category}:${row.state.name.toLowerCase()}`;
-    let group = byKey.get(key);
-    if (group === undefined) {
-      group = {
-        key,
-        title: row.state.name,
-        rank: issueStatusRank(row.state),
-        closed: row.state.category === "closed",
-        rows: [],
-      };
-      byKey.set(key, group);
-    }
-    group.rows.push(row);
-  }
-  const date = (row: EnvironmentIssueEntry) =>
-    order === "created" ? row.createdAt : row.updatedAt;
-  return [...byKey.values()]
-    .map((group) => ({
-      ...group,
-      rows: group.rows.toSorted((a, b) => date(b).localeCompare(date(a))),
-    }))
-    .toSorted((a, b) => a.rank - b.rank || a.title.localeCompare(b.title));
-}
-
 export function IssuesPage() {
   const gt = useGT();
   const resolve = useMessages();
@@ -286,7 +345,6 @@ export function IssuesPage() {
   useCapyFindShortcut(openSearch);
   const listInput: IssueListInput = {
     state: search.status,
-    involvement: search.who,
     limit: PAGE_SIZE,
     ...(search.host ? { host: search.host } : {}),
     ...(debouncedQuery ? { query: debouncedQuery } : {}),
@@ -297,15 +355,21 @@ export function IssuesPage() {
   const everyProjectHidden =
     filterProjects.length > 0 &&
     filterProjects.every((project) => hiddenProjects.has(pullRequestProjectKey(project)));
+  // "For you" reads each involvement and lays the three over each other per environment.
+  const forYou = search.who === "for-you";
   const targets = everyProjectHidden
     ? []
-    : issueListTargets(
-        capableEnvironments.map((e) => e.environmentId),
-        filterProjects,
-        search.hideProjects,
-        listInput,
+    : issueInvolvementsFor(search.who).flatMap((involvement) =>
+        issueListTargets(
+          capableEnvironments.map((e) => e.environmentId),
+          filterProjects,
+          search.hideProjects,
+          { ...listInput, involvement },
+        ),
       );
   const list = useIssueList(targets);
+  const [unionAnswers] = useState(createIssueAnswerUnion);
+  const answers = forYou ? unionAnswers(list.answers, search.order ?? "updated") : list.answers;
   // Refreshing a list still loading would cancel it and start over, losing the scopes already read.
   useLiveRefresh(
     () => {
@@ -319,7 +383,7 @@ export function IssuesPage() {
   );
   const [pages, setPages] = useAtom(pagesAtom);
   const listKey = JSON.stringify(targets);
-  const held = holdIssuePages(list.answers, pages, listKey);
+  const held = holdIssuePages(answers, pages, listKey);
   const activeListKey = useRef<string | null>(null);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Tracks which listing is mounted when a continuation settles.
   useLayoutEffect(() => {
@@ -362,6 +426,37 @@ export function IssuesPage() {
         { environmentId, page, result, cursors },
       ]),
     );
+  };
+
+  // A card dropped on another column shows there at once; a refusal puts it back.
+  const [stateOverrides, setStateOverrides] = useState(NO_OVERRIDES);
+  const setIssueState = useAtomCommand(issueEnvironment.setState, { reportFailure: false });
+  const moveIssue = async (entry: EnvironmentIssueEntry, state: IssueState) => {
+    const key = issueBoardEntryKey(entry);
+    setStateOverrides((current) =>
+      new Map(current).set(key, { state, updatedAt: entry.updatedAt }),
+    );
+    const result = await setIssueState({
+      environmentId: entry.environmentId,
+      input: { ...issuePanelReference(entry), state: state.name },
+    });
+    if (result._tag === "Failure") {
+      setStateOverrides((current) => {
+        const next = new Map(current);
+        next.delete(key);
+        return next;
+      });
+      toastManager.add({
+        type: "error",
+        title: m(msg("The state could not be changed")),
+        description: readableFailure(
+          squashAtomCommandFailure(result),
+          m(msg("The tracker refused it.")),
+        ),
+      });
+      return;
+    }
+    refreshIssueLists(entry.environmentId);
   };
 
   // Rows grouped per tracker account, so a tracker that cannot be read says so where its rows
@@ -429,6 +524,7 @@ export function IssuesPage() {
       ...(merged.label?.length ? { label: merged.label } : {}),
       ...(merged.assignee ? { assignee: merged.assignee } : {}),
       ...(merged.order ? { order: merged.order } : {}),
+      ...(merged.layout ? { layout: merged.layout } : {}),
       ...(merged.selectedEnvironmentId
         ? { selectedEnvironmentId: merged.selectedEnvironmentId }
         : {}),
@@ -628,9 +724,12 @@ export function IssuesPage() {
   // Every writable scope the workspace has, for the composer.
 
   const showTracker = groups.length > 1;
-  const noneAnswered = list.answers.length === 0;
+  const noneAnswered = answers.length === 0;
   const statusGroups = issueStatusGroups(
-    groups.flatMap((group) => group.rows),
+    withIssueStateOverrides(
+      groups.flatMap((group) => group.rows),
+      stateOverrides,
+    ),
     search.order ?? "updated",
   );
   const showScope =
@@ -653,6 +752,7 @@ export function IssuesPage() {
       assignee: undefined,
     });
   const issueIcon = <IssueGlyph.issue aria-hidden className="size-4" />;
+  const board = search.layout === "board";
 
   const listBody: ReactNode = !issuesSupported ? (
     <CapyEmptyState
@@ -681,7 +781,7 @@ export function IssuesPage() {
       description={<T>Add a project whose remote is on a supported tracker.</T>}
     />
   ) : (
-    <div className="flex flex-col gap-1.5">
+    <div className={cn("flex flex-col gap-1.5", board && "min-h-0 flex-1")}>
       {list.error ? (
         <CapyNotice
           tone="warning"
@@ -742,7 +842,17 @@ export function IssuesPage() {
           ) : null}
         </CapyEmptyState>
       ) : null}
-      {statusGroups.map((group) => (
+      {board ? (
+        <IssueBoard
+          groups={statusGroups}
+          selectedKey={panelListEntry === null ? null : issueBoardEntryKey(panelListEntry)}
+          showScope={showScope}
+          onSelect={selectEntry}
+          onIntent={prefetchEntry}
+          onMove={(entry, state) => void moveIssue(entry, state)}
+        />
+      ) : null}
+      {(board ? [] : statusGroups).map((group) => (
         <CapyGroup
           key={group.key}
           title={group.title}
@@ -802,6 +912,37 @@ export function IssuesPage() {
   const stateOptions = resolveFilterOptions(STATE_TABS, resolve);
   const labels = search.label ?? [];
   const chips = [
+    ...(forYou
+      ? [
+          <span
+            key="match"
+            className="flex h-6 items-center gap-1 rounded-md bg-secondary px-2 text-xs font-medium"
+          >
+            <span className="text-muted-foreground">
+              {gt({ context: "how filters combine" })`Match`}
+            </span>
+            <span className="text-foreground">
+              {gt({ context: "how filters combine" })`Any filter`}
+            </span>
+          </span>,
+          <CapyFilterChip
+            key="for-you-assignee"
+            icon={UserRoundIcon}
+            field={gt`Assignee`}
+            operator={gt`is either of`}
+            value={gt({ context: "the signed-in user" })`Me`}
+            onRemove={() => updateSearch({ who: "authored" })}
+          />,
+          <CapyFilterChip
+            key="for-you-creator"
+            icon={UserRoundIcon}
+            field={gt`Creator`}
+            operator={gt`is either of`}
+            value={gt({ context: "the signed-in user" })`Me`}
+            onRemove={() => updateSearch({ who: "assigned" })}
+          />,
+        ]
+      : []),
     search.status === "all" ? null : (
       <CapyFilterChip
         key="state"
@@ -812,7 +953,7 @@ export function IssuesPage() {
         onRemove={() => updateSearch({ status: "all" })}
       />
     ),
-    search.who === "all" ? null : (
+    search.who === "all" || forYou ? null : (
       <CapyFilterChip
         key="who"
         icon={search.who === "mentioned" ? AtSignIcon : UserRoundIcon}
@@ -959,10 +1100,11 @@ export function IssuesPage() {
                 />
               </CapySearchRow>
             ) : null}
-            <CapySegmented<IssueInvolvement>
+            <CapySegmented<IssueWho>
               value={search.who}
               onChange={(who) => updateSearch({ who })}
               options={[
+                { value: "for-you", label: gt`For you` },
                 { value: "assigned", label: gt`Assigned to me` },
                 { value: "authored", label: gt`Created by me` },
                 { value: "mentioned", label: gt`Mentioned` },
@@ -989,13 +1131,13 @@ export function IssuesPage() {
                     hostOptions={hostOptions}
                     onHost={(host) => updateSearch({ host })}
                   />
-                  <CapyRadioMenu
-                    label={gt`Display options`}
-                    icon={SlidersVerticalIcon}
-                    heading={<T>Order by</T>}
-                    value={search.order ?? "updated"}
-                    options={resolveFilterOptions(SORT_OPTIONS, resolve)}
-                    onChange={(order) =>
+                  <IssueDisplayMenu
+                    layout={search.layout ?? "list"}
+                    order={search.order ?? "updated"}
+                    onLayout={(layout) =>
+                      updateSearch({ layout: layout === "board" ? "board" : undefined })
+                    }
+                    onOrder={(order) =>
                       updateSearch({ order: order === "created" ? "created" : undefined })
                     }
                   />
@@ -1014,6 +1156,7 @@ export function IssuesPage() {
                         label: view.label,
                         assignee: view.assignee,
                         order: view.order,
+                        layout: view.layout,
                       })
                     }
                   />
@@ -1025,7 +1168,14 @@ export function IssuesPage() {
             ) : null}
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-6">{listBody}</div>
+          <div
+            className={cn(
+              "min-h-0 flex-1 px-2 pt-2",
+              board ? "flex flex-col overflow-hidden pb-2" : "overflow-y-auto pb-6",
+            )}
+          >
+            {listBody}
+          </div>
         </div>
 
         {presence.present &&

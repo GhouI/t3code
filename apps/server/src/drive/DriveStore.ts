@@ -6,6 +6,8 @@ import {
   DRIVE_TEXT_READ_MAX_BYTES,
   DRIVE_WRITE_MAX_BYTES,
   DriveError,
+  PERSONAL_DRIVE_SCOPE,
+  WORKSPACE_DRIVE_SCOPE,
   type DriveDeleteFileInput,
   type DriveDeleteFileResult,
   type DriveFailure,
@@ -144,15 +146,24 @@ const make = Effect.gen(function* () {
       ),
     );
     const exists = yield* fileSystem.exists(root).pipe(Effect.orElseSucceed(() => false));
-    if (!exists) return { rootPath: root, capacityBytes, scopes: [] };
-    const names = yield* fileSystem
-      .readDirectory(root)
-      .pipe(Effect.mapError(failWith("operation_failed", "Could not list the drive.")));
+    const onDisk = exists
+      ? yield* fileSystem
+          .readDirectory(root)
+          .pipe(Effect.mapError(failWith("operation_failed", "Could not list the drive.")))
+      : [];
+    // Every machine has a personal and a workspace drive, listed before anything is saved there.
+    const names = [...new Set([PERSONAL_DRIVE_SCOPE, WORKSPACE_DRIVE_SCOPE, ...onDisk])];
     const scopes = yield* Effect.forEach(
       names.toSorted(),
       Effect.fnUntraced(function* (scope) {
         const dir = scopeDir(scope);
         const info = yield* fileSystem.stat(dir).pipe(Effect.option);
+        if (
+          Option.isNone(info) &&
+          (scope === PERSONAL_DRIVE_SCOPE || scope === WORKSPACE_DRIVE_SCOPE)
+        ) {
+          return [{ scope, path: dir, fileCount: 0, totalBytes: 0, updatedAt: null }];
+        }
         if (Option.isNone(info) || info.value.type !== "Directory") return [];
         const { files } = yield* walk(dir, undefined);
         const latest = files.reduce<string | null>(

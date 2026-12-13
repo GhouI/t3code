@@ -1,12 +1,28 @@
-import type { DriveScopeSummary, DriveSummaryResult, EnvironmentId } from "@t3tools/contracts";
+import {
+  PERSONAL_DRIVE_SCOPE,
+  WORKSPACE_DRIVE_SCOPE,
+  captainDriveScope,
+  personalProjectDriveScope,
+  projectDriveScope,
+  type DriveScopeSummary,
+  type DriveSummaryResult,
+  type EnvironmentId,
+} from "@t3tools/contracts";
 import { useGT } from "gt-react";
 
-import { type CaptainProfile, useCaptainsStore } from "../../../capy/captainsStore";
+import { useCaptains } from "../../../capy/captains";
+import type { CaptainProfile } from "../../../capy/captainsStore";
 import { useProjects } from "../../../state/entities";
 import { useEnvironmentQuery } from "../../../state/query";
 import { driveSummary } from "./driveState";
 
-export type DriveScopeKind = "captain" | "project" | "personal" | "other";
+export type DriveScopeKind =
+  | "captain"
+  | "personal-project"
+  | "project"
+  | "personal"
+  | "workspace"
+  | "other";
 
 export interface DriveScopeRow {
   readonly scope: string;
@@ -20,17 +36,11 @@ export interface DriveScopeRow {
   readonly projectId: string | null;
 }
 
-export const PERSONAL_DRIVE_SCOPE = "personal";
-
-const safeScopePart = (id: string) => id.replaceAll(/[^A-Za-z0-9_.-]/g, "_");
-const projectDriveScope = (projectId: string) => `project-${safeScopePart(projectId)}`;
-const captainDriveScope = (threadId: string) => `captain-${safeScopePart(threadId)}`;
-
 /** Joins the scopes that exist on disk with the ones threads here can write to. */
 export function useDriveScopes(environmentId: EnvironmentId | null) {
   const gt = useGT();
   const projects = useProjects();
-  const captains = useCaptainsStore((state) => state.captains);
+  const captains = useCaptains();
   const query = useEnvironmentQuery(
     environmentId === null ? null : driveSummary({ environmentId, input: {} }),
   );
@@ -50,7 +60,7 @@ export function useDriveScopes(environmentId: EnvironmentId | null) {
     });
   };
 
-  for (const captain of Object.values(captains)) {
+  for (const captain of captains) {
     if (captain.environmentId !== environmentId) continue;
     push({
       scope: captainDriveScope(captain.threadId),
@@ -61,16 +71,16 @@ export function useDriveScopes(environmentId: EnvironmentId | null) {
       projectId: null,
     });
   }
-  push({
-    scope: PERSONAL_DRIVE_SCOPE,
-    kind: "personal",
-    label: gt`Your drive`,
-    sharedWith: gt`All your threads`,
-    captain: null,
-    projectId: null,
-  });
   for (const project of projects) {
     if (project.environmentId !== environmentId || project.isScratch) continue;
+    push({
+      scope: personalProjectDriveScope(project.id),
+      kind: "personal-project",
+      label: gt`Your drive in ${{ project: project.title }}`,
+      sharedWith: gt`Your threads in ${{ project: project.title }}`,
+      captain: null,
+      projectId: project.id,
+    });
     push({
       scope: projectDriveScope(project.id),
       kind: "project",
@@ -80,6 +90,22 @@ export function useDriveScopes(environmentId: EnvironmentId | null) {
       projectId: project.id,
     });
   }
+  push({
+    scope: PERSONAL_DRIVE_SCOPE,
+    kind: "personal",
+    label: gt`Your drive`,
+    sharedWith: gt`All your threads`,
+    captain: null,
+    projectId: null,
+  });
+  push({
+    scope: WORKSPACE_DRIVE_SCOPE,
+    kind: "workspace",
+    label: gt`Workspace`,
+    sharedWith: gt`Every project on this machine`,
+    captain: null,
+    projectId: null,
+  });
   // Folders an agent made, or whose project is gone, stay visible so nothing hides on disk.
   for (const summary of onDisk.values()) {
     if (seen.has(summary.scope)) continue;

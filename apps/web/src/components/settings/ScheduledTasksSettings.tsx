@@ -1286,7 +1286,7 @@ function DeliveryBlock({ title, children }: { title: string; children: ReactNode
   );
 }
 
-function WebhookEndpointField({
+export function WebhookEndpointField({
   environmentId,
   task,
 }: {

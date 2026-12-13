@@ -27,6 +27,7 @@ it.layer(layerTest)("DriveStore", (it) => {
         const summary = yield* drive.summary;
         expect(summary.scopes.map((scope) => [scope.scope, scope.fileCount])).toEqual([
           ["personal", 1],
+          ["workspace", 0],
         ]);
 
         yield* drive.deleteFile({ scope: "personal", path: "memory/rules.md" });

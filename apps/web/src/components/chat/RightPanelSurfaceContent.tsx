@@ -16,6 +16,8 @@ import { lazy, Suspense } from "react";
 import { LinkedThreadPane } from "./LinkedThreadPane";
 import SideThreadPane from "./SideThreadPane";
 import { ThreadSubagentsPanel } from "./ThreadSubagentsPanel";
+import { ThreadIssuesPanel } from "../capy/panes/ThreadIssuesPanel";
+import { ThreadOverviewPanel } from "../capy/panes/ThreadOverviewPanel";
 import type { ComposerImageAttachment, DraftId } from "../../composerDraftStore";
 import type { ShortcutMatchContext } from "../../keybindings";
 import { trackRequiredChunkLoad } from "../../lib/chunkReloadGuard";
@@ -260,6 +262,10 @@ export function RightPanelSurfaceContent(props: {
           <ThreadPullRequestsPanel threadRef={threadRef} />
         </Suspense>
       );
+    case "overview":
+      return <ThreadOverviewPanel key={scopedThreadKey(threadRef)} threadRef={threadRef} />;
+    case "issues":
+      return <ThreadIssuesPanel key={scopedThreadKey(threadRef)} threadRef={threadRef} />;
     case "subagents":
       return <ThreadSubagentsPanel key={scopedThreadKey(threadRef)} threadRef={threadRef} />;
     case "thread":

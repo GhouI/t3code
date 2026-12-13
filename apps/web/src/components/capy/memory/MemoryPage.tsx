@@ -1,12 +1,22 @@
-import { DRIVE_MEMORY_FOLDER, type DriveFile, type EnvironmentId } from "@t3tools/contracts";
+import {
+  AGENT_MEMORY_MAX_BYTES,
+  DRIVE_MEMORY_FOLDER,
+  PERSONAL_DRIVE_SCOPE,
+  selectAgentMemories,
+  type DriveFile,
+  type EnvironmentId,
+} from "@t3tools/contracts";
+import { formatBytes } from "@t3tools/shared/formatBytes";
 import { useGT } from "gt-react";
-import { BrainIcon, PlusIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react";
+import { BotIcon, BrainIcon, PlusIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react";
 import { RegistryContext } from "@effect/atom-react";
 import { useContext, useState, type CSSProperties } from "react";
 
+import { useEnvironmentSettings, useUpdateEnvironmentSettings } from "../../../hooks/useSettings";
 import { usePrimaryEnvironmentId } from "../../../state/environments";
 import { useEnvironmentQuery } from "../../../state/query";
 import { cn } from "../../../lib/utils";
+import { Switch } from "../../ui/switch";
 import { CapyTextButton } from "../CapyListKit";
 import { DriveRadioMenu } from "../drive/DriveMenu";
 import {
@@ -17,6 +27,7 @@ import {
   CapySegmented,
 } from "../CapyPage";
 import { DriveAge, DRIVE_TABLE_HEAD_CLASS } from "../drive/DriveTable";
+import { SharedTooltipTrigger } from "../../ui/shared-tooltip";
 import { type DriveScopeRow, useDriveScopes } from "../drive/driveScopes";
 import { driveListFiles, driveSummary } from "../drive/driveState";
 import { MemoryEditor, type MemorySelection } from "./MemoryEditor";
@@ -51,7 +62,13 @@ export function MemoryPage() {
   const memoryScopes = rows.filter(
     (row) =>
       (row.kind === "personal" && view !== "projects") ||
-      (row.kind === "project" && view !== "everywhere"),
+      (row.kind === "project" && view !== "everywhere") ||
+      (row.kind === "captain" && view === "all"),
+  );
+  const personalMemories = useEnvironmentQuery(
+    environmentId === null
+      ? null
+      : driveListFiles({ environmentId, input: memoryListInput(PERSONAL_DRIVE_SCOPE) }),
   );
   const writableScopes = rows.filter((row) => row.kind === "personal" || row.kind === "project");
 
@@ -112,11 +129,9 @@ export function MemoryPage() {
                 className="h-8 rounded-md border border-border bg-card px-3 text-ui outline-none focus:ring-1 focus:ring-ring focus:ring-inset"
               />
             ) : null}
-            {summary ? (
-              <p className="text-xs text-muted-foreground">
-                {gt`Each memory is a markdown file agents can read and add to, in the memory folder of a drive under ${{ path: summary.rootPath }}.`}
-              </p>
-            ) : null}
+            {environmentId === null ? null : (
+              <MemorySharingNote environmentId={environmentId} rootPath={summary?.rootPath} />
+            )}
           </div>
           <div className={DRIVE_TABLE_HEAD_CLASS} style={MEMORY_COLUMNS}>
             <span>{gt`Title`}</span>
@@ -134,6 +149,9 @@ export function MemoryPage() {
                   sort={sort}
                   selection={selection}
                   onSelect={setSelection}
+                  personalFiles={
+                    row.kind === "personal" ? [] : (personalMemories.data?.files ?? [])
+                  }
                 />
               ))}
             </div>
@@ -175,6 +193,40 @@ export function MemoryPage() {
   );
 }
 
+/** What agents get from this page, with the switch that turns it off. */
+function MemorySharingNote({
+  environmentId,
+  rootPath,
+}: {
+  environmentId: EnvironmentId;
+  rootPath: string | undefined;
+}) {
+  const gt = useGT();
+  const sharing = useEnvironmentSettings(
+    environmentId,
+    (settings) => settings.shareMemoriesWithAgents,
+  );
+  const updateSettings = useUpdateEnvironmentSettings(environmentId);
+  return (
+    <div className="flex items-start gap-2.5 rounded-md bg-capy-section px-3 py-2.5 text-xs text-muted-foreground">
+      <BotIcon aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+      <p className="min-w-0 flex-1">
+        {sharing
+          ? gt`Agents receive these memories when a thread starts: Everywhere notes in every thread, a project's notes in its threads, and a Captain's notes in its crew. Newest first, up to ${{ limit: formatBytes(AGENT_MEMORY_MAX_BYTES) }}; older ones are listed by path. Agents can save new memories as markdown files in the memory folder of a drive under ${{ path: rootPath ?? "" }}.`
+          : gt`Agents don't receive memories. They can still open these files if a prompt points to them, under ${{ path: rootPath ?? "" }}.`}
+      </p>
+      <label className="flex shrink-0 items-center gap-2 font-medium text-foreground">
+        {gt`Share with agents`}
+        <Switch
+          size="sm"
+          checked={sharing}
+          onCheckedChange={(checked) => updateSettings({ shareMemoriesWithAgents: checked })}
+        />
+      </label>
+    </div>
+  );
+}
+
 function MemoryScopeGroup({
   environmentId,
   row,
@@ -182,6 +234,7 @@ function MemoryScopeGroup({
   sort,
   selection,
   onSelect,
+  personalFiles,
 }: {
   environmentId: EnvironmentId;
   row: DriveScopeRow;
@@ -189,8 +242,14 @@ function MemoryScopeGroup({
   sort: MemorySort;
   selection: MemorySelection | null;
   onSelect: (selection: MemorySelection) => void;
+  /** Everywhere notes, which share the size budget with this scope's in its threads. */
+  personalFiles: ReadonlyArray<DriveFile>;
 }) {
   const gt = useGT();
+  const sharing = useEnvironmentSettings(
+    environmentId,
+    (settings) => settings.shareMemoriesWithAgents,
+  );
   const query = useEnvironmentQuery(
     row.fileCount === 0
       ? null
@@ -219,6 +278,23 @@ function MemoryScopeGroup({
         : b.file.updatedAt.localeCompare(a.file.updatedAt),
     );
   if (notes.length === 0) return null;
+  const asMemory = (scope: string) => (file: DriveFile) => ({
+    scope,
+    path: file.path,
+    updatedAt: file.updatedAt,
+    text: file.text ?? "",
+  });
+  const { omitted } = selectAgentMemories([
+    ...personalFiles
+      .filter((file) => file.path.endsWith(".md"))
+      .map(asMemory(PERSONAL_DRIVE_SCOPE)),
+    ...(query.data?.files ?? [])
+      .filter((file) => file.path.endsWith(".md"))
+      .map(asMemory(row.scope)),
+  ]);
+  const pathOnly = new Set(
+    omitted.filter((memory) => memory.scope === row.scope).map((memory) => memory.path),
+  );
   return (
     <CapyGroup title={row.kind === "personal" ? gt`Everywhere` : row.label} count={notes.length}>
       {notes.map(({ file, note }) => {
@@ -241,8 +317,16 @@ function MemoryScopeGroup({
             <span className="truncate text-xs text-muted-foreground">
               {note.description || note.body.split("\n").find((line) => line.trim() !== "")}
             </span>
-            <span className="text-xs text-muted-foreground">
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <DriveAge timestamp={file.updatedAt} />
+              {sharing && pathOnly.has(file.path) ? (
+                <SharedTooltipTrigger
+                  label={gt`Newer memories fill the size limit, so agents get this one's path, not its text.`}
+                  render={<span className="rounded-full border border-input px-1.5 text-2xs" />}
+                >
+                  {gt`Path only`}
+                </SharedTooltipTrigger>
+              ) : null}
             </span>
           </button>
         );

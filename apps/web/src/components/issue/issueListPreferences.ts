@@ -3,10 +3,19 @@ import * as Schema from "effect/Schema";
 import {
   EnvironmentId,
   ISSUE_LIST_MAX_EXCLUDED_PROJECTS,
-  IssueInvolvement,
   IssueListState,
   ProjectId,
 } from "@t3tools/contracts";
+
+/**
+ * Whose issues the page lists: a tracker involvement, or `for-you`, Capy's default, which is
+ * the issues assigned to, created by or mentioning the viewer, read as three listings.
+ */
+export const IssueWho = Schema.Literals(["for-you", "all", "assigned", "authored", "mentioned"]);
+export type IssueWho = typeof IssueWho.Type;
+
+/** How the page lays the issues out; absent is the list. */
+export type IssueListLayout = "board";
 
 /**
  * What the issues page remembers between visits; the selection in the URL is not part of it.
@@ -15,7 +24,7 @@ import {
  * its own literal unions with this page's values.
  */
 export interface IssueListPreferences {
-  readonly who: IssueInvolvement;
+  readonly who: IssueWho;
   readonly status: IssueListState;
   /** Projects left out of the list, so a project added later shows. */
   readonly hideProjects?: ReadonlyArray<readonly [EnvironmentId, ProjectId]> | undefined;
@@ -25,10 +34,11 @@ export interface IssueListPreferences {
   readonly label?: ReadonlyArray<string> | undefined;
   readonly assignee?: string | undefined;
   readonly order?: "created" | undefined;
+  readonly layout?: IssueListLayout | undefined;
 }
 
 const DEFAULT_ISSUE_LIST_PREFERENCES = {
-  who: "all",
+  who: "for-you",
   status: "open",
 } as const satisfies IssueListPreferences;
 
@@ -50,7 +60,7 @@ export function boundIssueFilterText(value: string): string {
   return value.slice(0, end);
 }
 export const IssueListPreferencesSchema = Schema.Struct({
-  who: IssueInvolvement,
+  who: IssueWho,
   status: IssueListState,
   hideProjects: Schema.optional(
     Schema.Array(Schema.Tuple([EnvironmentId, ProjectId])).check(
@@ -62,6 +72,7 @@ export const IssueListPreferencesSchema = Schema.Struct({
   label: Schema.optional(Schema.Array(BoundedPreference).check(Schema.isMaxLength(LABELS_MAX))),
   assignee: Schema.optional(BoundedPreference),
   order: Schema.optional(Schema.Literal("created")),
+  layout: Schema.optional(Schema.Literal("board")),
 });
 const decodePreferences = Schema.decodeUnknownOption(IssueListPreferencesSchema);
 
@@ -73,7 +84,7 @@ function storage(): PreferenceStorage | undefined {
 
 /** Only list controls are remembered. The selected issue remains a URL and right-panel concern. */
 export function issueListPreferences(search: {
-  readonly who: IssueInvolvement;
+  readonly who: IssueWho;
   readonly status: IssueListState;
   readonly hideProjects?: ReadonlyArray<readonly [EnvironmentId, ProjectId]> | undefined;
   readonly host?: string | undefined;
@@ -81,6 +92,7 @@ export function issueListPreferences(search: {
   readonly label?: ReadonlyArray<string> | undefined;
   readonly assignee?: string | undefined;
   readonly order?: "created" | undefined;
+  readonly layout?: IssueListLayout | undefined;
 }): IssueListPreferences {
   const host = search.host ? boundIssueFilterText(search.host) : "";
   const q = search.q ? boundIssueFilterText(search.q) : "";
@@ -100,6 +112,7 @@ export function issueListPreferences(search: {
     ...(label?.length ? { label } : {}),
     ...(assignee ? { assignee } : {}),
     ...(search.order ? { order: search.order } : {}),
+    ...(search.layout ? { layout: search.layout } : {}),
   };
 }
 

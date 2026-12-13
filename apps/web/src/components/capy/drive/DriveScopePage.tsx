@@ -2,7 +2,7 @@ import { DRIVE_WRITE_MAX_BYTES, type DriveFile, type EnvironmentId } from "@t3to
 import { formatBytes } from "@t3tools/shared/formatBytes";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useGT } from "gt-react";
-import { CopyIcon, FilePlusIcon, SearchIcon, UploadIcon, XIcon } from "lucide-react";
+import { CopyIcon, FilePlusIcon, LinkIcon, SearchIcon, UploadIcon, XIcon } from "lucide-react";
 import { useRef, useState, type CSSProperties, type DragEvent } from "react";
 
 import { useCopyToClipboard } from "../../../hooks/useCopyToClipboard";
@@ -15,6 +15,7 @@ import { CapyEmpty, CapyIconButton, CapyPageHeader, CapyPageShell } from "../Cap
 import { DriveFilePreview } from "./DriveFilePreview";
 import { DriveAge, DriveFileIcon, DRIVE_TABLE_HEAD_CLASS } from "./DriveTable";
 import { cleanDrivePath, fileFolder, fileName, readFileAsBase64 } from "./driveFiles";
+import { useCopyDriveLink } from "./driveLinks";
 import { useDriveScopes } from "./driveScopes";
 import { driveListFiles, driveWriteFile } from "./driveState";
 
@@ -35,6 +36,7 @@ export function DriveScopePage() {
   const files = useEnvironmentQuery(driveListFiles({ environmentId, input: { scope } }));
   const writeFile = useAtomCommand(driveWriteFile);
   const { copyToClipboard, isCopied } = useCopyToClipboard();
+  const { copyLink, isCopied: isLinkCopied } = useCopyDriveLink();
   const uploadRef = useRef<HTMLInputElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [text, setText] = useState("");
@@ -142,6 +144,11 @@ export function DriveScopePage() {
               icon={SearchIcon}
               active={searchOpen}
               onClick={() => setSearchOpen((value) => !value)}
+            />
+            <CapyIconButton
+              label={isLinkCopied ? gt`Copied` : gt`Copy link`}
+              icon={LinkIcon}
+              onClick={() => copyLink(environmentId, scope)}
             />
             <CapyRefreshButton
               label={gt`Refresh`}

@@ -1,5 +1,5 @@
 import { T } from "gt-react";
-import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, CornerDownLeftIcon } from "lucide-react";
 import { type ComponentProps, type ReactNode, type RefObject } from "react";
 
 import { Command, CommandFooter, CommandInput, CommandPanel } from "./ui/command";
@@ -65,7 +65,7 @@ export function CommandPaletteContent({
   return (
     <div className="contents" data-testid={testId}>
       <Command {...commandProps}>
-        <div className="relative">
+        <div className="relative border-b border-border">
           <CommandInput
             autoFocus={false}
             {...inputProps}
@@ -89,7 +89,9 @@ export function CommandPaletteContent({
           {children}
         </CommandPanel>
         <CommandFooter className="max-sm:flex-col max-sm:items-start">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+          {/* Capy keeps the hints on the right; anything the view adds sits on the left. */}
+          <div className="flex min-w-0 items-center">{footerTrailing}</div>
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1.5 text-xs">
             <KbdGroup>
               <Kbd>
                 <ArrowUpIcon />
@@ -103,7 +105,9 @@ export function CommandPaletteContent({
             </KbdGroup>
             {footerActionLabel !== undefined ? (
               <KbdGroup>
-                <Kbd>Enter</Kbd>
+                <Kbd>
+                  <CornerDownLeftIcon />
+                </Kbd>
                 <span>{footerActionLabel}</span>
               </KbdGroup>
             ) : null}
@@ -120,7 +124,6 @@ export function CommandPaletteContent({
               <span>{escapeLabel ?? <T>Close</T>}</span>
             </KbdGroup>
           </div>
-          {footerTrailing}
         </CommandFooter>
       </Command>
     </div>

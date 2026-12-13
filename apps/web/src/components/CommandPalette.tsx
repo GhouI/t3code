@@ -70,6 +70,7 @@ import {
   CheckIcon,
   ChevronRightIcon,
   CornerLeftUpIcon,
+  CrownIcon,
   FileSearchIcon,
   FolderGit2Icon,
   FolderIcon,
@@ -90,6 +91,9 @@ import {
   WorkflowIcon,
 } from "lucide-react";
 import { openThreadFind } from "./chat/threadFindStore";
+import { CAPY_PAGE_INFO, useCapyPageLabel } from "../capy/capyPages";
+import { openCaptainDialog } from "../capy/captainsStore";
+import type { CapyPage } from "../capy/windowTabsStore";
 import { preloadThreadPullRequestsPanel } from "./chat/rightPanelSurfacePreload";
 import { dispatchPreviewAction } from "./preview/previewActionBus";
 import { previewBridge } from "./preview/previewBridge";
@@ -395,6 +399,18 @@ export function CommandPalette({ children }: { children: ReactNode }) {
   );
 }
 
+/** Capy's page navigation commands, in its sidebar order. */
+const CAPY_PALETTE_PAGES: ReadonlyArray<CapyPage> = [
+  "threads",
+  "issues",
+  "pull-requests",
+  "automations",
+  "explore",
+  "drive",
+  "memory",
+  "settings",
+];
+
 function CommandPalettePopupMountMarker() {
   useCommandPalettePopupMount();
   return null;
@@ -423,7 +439,8 @@ function CommandPaletteDialog(props: {
             ? gt`Search project contents`
             : gt`Command palette`
       }
-      className={cn("overflow-hidden", props.mode === "content" && "h-105")}
+      className={cn("max-h-136 overflow-hidden sm:max-w-160", props.mode === "content" && "h-105")}
+      placement="top"
       data-command-palette="true"
       data-palette-mode={props.mode}
       data-testid="command-palette"
@@ -472,6 +489,7 @@ function OpenCommandPaletteDialog(props: {
   const messages = useMessages();
   const router = useRouter();
   const navigate = useNavigate();
+  const capyPageLabel = useCapyPageLabel();
   const pathname = useLocation({ select: (location) => location.pathname });
   const { openChildSearch, setOpen } = props;
   const { environments } = useEnvironments();
@@ -1606,6 +1624,18 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
+  actionItems.push({
+    kind: "action",
+    value: "action:new-captain",
+    searchTerms: ["captain", "new captain", "lead", "crew", "delegate"],
+    title: gt`New Captain`,
+    icon: <CrownIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      // After the palette lets go of focus, so the dialog's field can take it.
+      window.setTimeout(() => openCaptainDialog({ mode: "new" }), 0);
+    },
+  });
+
   if (triageEnvironmentId !== null && canTriage) {
     actionItems.push({
       kind: "action",
@@ -2127,7 +2157,36 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
-  const rootGroups = buildRootGroups({ actionItems, recentThreadItems }, messages);
+  const pullRequestsReachable = environments.some(
+    (environment) => environment.serverConfig !== null,
+  );
+  const issuesReachable = environments.some(
+    (environment) => environment.serverConfig?.environment.capabilities.issues === true,
+  );
+  const navigationItems = CAPY_PALETTE_PAGES.filter(
+    (page) =>
+      (page !== "pull-requests" || pullRequestsReachable) && (page !== "issues" || issuesReachable),
+  ).map((page): CommandPaletteActionItem => {
+    const label = capyPageLabel(page);
+    const Icon = CAPY_PAGE_INFO[page].icon;
+    return {
+      kind: "action",
+      value: `navigate:${page}`,
+      searchTerms: [label, page, "go to", "open", "page"],
+      title: gt`Go to ${{ page: label }}`,
+      icon: <Icon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        if (page === "pull-requests") {
+          await navigate({ to: "/pull-requests", search: readPullRequestListPreferences() });
+        } else if (page === "issues") {
+          await navigate({ to: "/issues", search: readIssueListPreferences() });
+        } else {
+          await navigate({ to: CAPY_PAGE_INFO[page].href });
+        }
+      },
+    };
+  });
+  const rootGroups = buildRootGroups({ actionItems, navigationItems, recentThreadItems }, messages);
   const sourceSelectionViewValue =
     addProjectEnvironmentId === null ? null : `sources:${addProjectEnvironmentId}`;
   const activeGroups =

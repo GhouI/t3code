@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import { useCaptainsStore } from "../../capy/captainsStore";
+import { captainOf } from "../../capy/captains.logic";
 import { useHandleNewThread } from "../../hooks/useHandleNewThread";
 import { cn } from "../../lib/utils";
 import { useProjects, useVisibleThreadShells } from "../../state/entities";
@@ -64,7 +64,6 @@ export function ThreadsPage() {
   const navigate = useNavigate();
   const threads = useVisibleThreadShells();
   const projects = useProjects();
-  const captains = useCaptainsStore((state) => state.captains);
   const { handleNewThread, defaultProjectRef } = useHandleNewThread();
   const [view, setView] = useState<ThreadsView>("mine");
   const [hideAutomations, setHideAutomations] = useState(true);
@@ -85,8 +84,8 @@ export function ThreadsPage() {
 
   const keyOf = (thread: EnvironmentThreadShell) =>
     scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
-  const captainThreads = visible.filter((thread) => captains[keyOf(thread)] !== undefined);
-  const rest = visible.filter((thread) => captains[keyOf(thread)] === undefined);
+  const captainThreads = visible.filter((thread) => captainOf(thread) !== null);
+  const rest = visible.filter((thread) => captainOf(thread) === null);
   const active = rest.filter((thread) => !isSettled(thread));
   const settled = rest.filter(isSettled);
 
@@ -97,7 +96,7 @@ export function ThreadsPage() {
     });
 
   const renderRow = (thread: EnvironmentThreadShell) => {
-    const captain = captains[keyOf(thread)];
+    const captain = captainOf(thread);
     const project = projectTitle.get(`${thread.environmentId}:${thread.projectId}`);
     const unread = thread.hasPendingApprovals || thread.hasPendingUserInput;
     return (

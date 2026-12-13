@@ -21,6 +21,8 @@ export type ThreadActionMenuId =
   | `snooze:${string}`
   | "unsnooze"
   | GroupMenuId
+  | "make-captain"
+  | "unmake-captain"
   | "rename"
   | "regenerate-title"
   | "mark-unread"
@@ -112,6 +114,8 @@ export interface ThreadActionMenuState {
   /** False where no inline title editor is rendered, such as sidebar search results. */
   readonly canRename?: boolean;
   readonly grouped?: boolean;
+  /** Whether the thread is a Captain; absent where Captains are not offered. */
+  readonly isCaptain?: boolean;
   /** The groups this thread can join. */
   readonly groups?: ReadonlyArray<ThreadGroup>;
   readonly branch: string | null;
@@ -243,6 +247,17 @@ export function buildGroupMenuItems(
         ]
       : []),
   ];
+}
+
+/** Make Captain promotes the thread; a Captain's entry returns it to the thread list. */
+function captainItems(
+  isCaptain: boolean | undefined,
+  resolve: MessageResolver,
+): ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> {
+  if (isCaptain === undefined) return [];
+  return isCaptain
+    ? [{ id: "unmake-captain", label: resolve(msg("Return to threads")) }]
+    : [{ id: "make-captain", label: resolve(msg("Make Captain…")) }];
 }
 
 /** Thread actions whose keyboard shortcut runs the same action on the open thread. */
@@ -426,6 +441,7 @@ export function buildSidebarThreadMenuItems(
             : []),
         ]
       : []),
+    ...captainItems(state.isCaptain, resolve),
     ...(state.canMoveWorkspace
       ? [
           {
@@ -596,6 +612,7 @@ export function buildThreadActionMenuItems(
     ...(state.grouped !== undefined
       ? buildGroupMenuItems({ grouped: state.grouped, groups: state.groups ?? [] }, resolve)
       : []),
+    ...captainItems(state.isCaptain, resolve).map((item) => ({ ...item, icon: "user-plus" })),
     {
       id: "rename",
       label: resolve(msg("Rename thread")),

@@ -57,7 +57,11 @@ function ScopeIcon({ row }: { row: DriveScopeRow }) {
     );
   }
   const Icon =
-    row.kind === "personal" ? UserRoundIcon : row.kind === "other" ? Building2Icon : InboxIcon;
+    row.kind === "personal" || row.kind === "personal-project"
+      ? UserRoundIcon
+      : row.kind === "workspace" || row.kind === "other"
+        ? Building2Icon
+        : InboxIcon;
   return <Icon aria-hidden className="size-4 text-muted-foreground" />;
 }
 
@@ -80,7 +84,7 @@ export function DrivePage() {
 
   const needle = text.trim().toLowerCase();
   const visible = rows
-    .filter((row) => !sharedOnly || row.kind !== "personal")
+    .filter((row) => !sharedOnly || (row.kind !== "personal" && row.kind !== "personal-project"))
     .filter((row) =>
       filter === "with-files" ? row.fileCount > 0 : filter === "empty" ? row.fileCount === 0 : true,
     )
