@@ -7,9 +7,14 @@ import React, { startTransition, useEffect, useEffectEvent, useRef, useState } f
 import { connectPairing } from "../../connection/onboarding";
 import {
   peekPairingTokenFromUrl,
+  pollPrimaryGitHubSignIn,
+  startPrimaryGitHubSignIn,
   stripPairingTokenFromUrl,
   submitServerAuthCredential,
 } from "../../environments/primary";
+import { GitHubSignInPanel } from "./GitHubSignInPanel";
+import { useRemoteGitHubSignIn } from "./useRemoteGitHubSignIn";
+import { isGitHubSignInRequiredError } from "@t3tools/client-runtime/connection";
 import { readHostedPairingRequest } from "../../hostedPairing";
 import { resolveRemotePairingTarget } from "@t3tools/shared/remote";
 import { Button } from "../ui/button";
@@ -30,7 +35,42 @@ export function PairingPendingSurface() {
   );
 }
 
-export function PairingRouteSurface({
+export function PairingRouteSurface(props: {
+  auth: AuthSessionState["auth"];
+  initialErrorMessage?: string;
+  onAuthenticated: () => void;
+}) {
+  return props.auth.githubSignInRequired === true ? (
+    <GitHubSignInRouteSurface onAuthenticated={props.onAuthenticated} />
+  ) : (
+    <PairingTokenRouteSurface {...props} />
+  );
+}
+
+function GitHubSignInRouteSurface({ onAuthenticated }: { onAuthenticated: () => void }) {
+  const gt = useGT();
+  return (
+    <StandalonePage>
+      <StandalonePageHeader
+        title={gt`Sign in to this environment`}
+        description={gt`This server only lets in GitHub accounts its owner allowed. Sign in with GitHub to continue.`}
+      />
+      <div className="mt-6">
+        <GitHubSignInPanel
+          start={startPrimaryGitHubSignIn}
+          poll={pollPrimaryGitHubSignIn}
+          redeem={(credential) =>
+            submitServerAuthCredential(credential).then(() => {
+              startTransition(onAuthenticated);
+            })
+          }
+        />
+      </div>
+    </StandalonePage>
+  );
+}
+
+function PairingTokenRouteSurface({
   auth,
   initialErrorMessage,
   onAuthenticated,
@@ -159,9 +199,10 @@ export function HostedPairingRouteSurface() {
     }
   });
   const gt = useGT();
-  const [status, setStatus] = useState<"confirm" | "pairing" | "paired" | "error">(
+  const [status, setStatus] = useState<"confirm" | "pairing" | "paired" | "error" | "github">(
     origin ? "confirm" : "error",
   );
+  const githubSignIn = useRemoteGitHubSignIn(origin ?? "");
   const [message, setMessage] = useState(() =>
     origin
       ? m(msg("This link adds a backend to this browser. Continue only if you trust it."))
@@ -211,11 +252,19 @@ export function HostedPairingRouteSurface() {
       return;
     }
 
+    const failure = squashAtomCommandFailure(result);
+    if (isGitHubSignInRequiredError(failure)) {
+      setStatus("github");
+      setMessage(
+        gt`This backend only lets in GitHub accounts its owner allowed. Sign in with GitHub to add it.`,
+      );
+      return;
+    }
     tokenSubmittedRef.current = false;
     setStatus("error");
     setCanRetry(true);
     setMessage(
-      gt`${{ error: errorMessageFromUnknown(squashAtomCommandFailure(result)) }} If the backend accepted this one-time token, request a new pairing link before retrying.`,
+      gt`${{ error: errorMessageFromUnknown(failure) }} If the backend accepted this one-time token, request a new pairing link before retrying.`,
     );
   };
 
@@ -229,7 +278,9 @@ export function HostedPairingRouteSurface() {
               ? gt`Pairing failed`
               : status === "confirm"
                 ? gt`Add this backend?`
-                : gt`Pairing backend`
+                : status === "github"
+                  ? gt`Sign in with GitHub`
+                  : gt`Pairing backend`
         }
         description={message}
       />
@@ -254,6 +305,28 @@ export function HostedPairingRouteSurface() {
             </T>
           </AlertDescription>
         </Alert>
+      ) : null}
+
+      {status === "github" && request ? (
+        <div className="mt-6">
+          <GitHubSignInPanel
+            start={githubSignIn.start}
+            poll={githubSignIn.poll}
+            redeem={(credential) =>
+              connectPairingEnvironment({ host: request.host, pairingCode: credential }).then(
+                (paired) => {
+                  if (paired._tag === "Failure") throw squashAtomCommandFailure(paired);
+                  setStatus("paired");
+                  setMessage(
+                    request.label
+                      ? gt`${{ environment: request.label }} is saved in this browser.`
+                      : gt`The environment is saved in this browser.`,
+                  );
+                },
+              )
+            }
+          />
+        </div>
       ) : null}
 
       <div className="mt-6 flex flex-wrap gap-2">

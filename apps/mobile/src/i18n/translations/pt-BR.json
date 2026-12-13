@@ -14108,7 +14108,10 @@
     [
       "count",
       "plural",
-      { "one": [["count"], " em execução"], "other": [["count"], " em execução"] }
+      {
+        "one": [["count"], " em execução"],
+        "other": [["count"], " em execução"]
+      }
     ]
   ],
   "ed38905fcb789a13": ["Sua sessão em ", ["targetName"], " não pode criar códigos de pareamento."],
@@ -14144,5 +14147,45 @@
     ")"
   ],
   "c868b348e6b2f4b0": "Remover da fila",
-  "a8edc9a3b31cf829": "Remover da fila?"
+  "a8edc9a3b31cf829": "Remover da fila?",
+  "dfa812f3c3e4b42a": [
+    ["host"],
+    " só permite contas do GitHub autorizadas pelo proprietário. Entre com o GitHub para adicioná-lo."
+  ],
+  "b0327e50d5be67c3": "Voltar",
+  "9a201edcb9716cb0": "Falha ao entrar com o GitHub.",
+  "89006f44aa04826b": ["Abra ", ["address"], " e digite este código:"],
+  "0cd65deb55aac586": ["Abrir ", ["address"]],
+  "6448b51d12984f94": "Aguardando o GitHub…",
+  "9269e7c92dfe8d72": "Pedindo ao GitHub um código de acesso…",
+  "15bcbf75f9302dd6": ["Conectado como @", ["login"], ". Iniciando sua sessão…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " não tem permissão neste servidor. Entre com uma conta do GitHub autorizada ou peça ao proprietário do servidor para adicionar a sua."
+  ],
+  "23c591e117991f9c": "O código expirou antes de concluir o acesso. Gere um novo código para tentar novamente.",
+  "269d940089a09390": "O acesso foi cancelado no GitHub.",
+  "f3884f4e29e50718": "Entrar com o GitHub",
+  "ae2b1f3f1ac809ef": "Gerar novo código",
+  "cc38403ba8969e37": "Tentar outra conta",
+  "b553bbc8d7b535b3": "Este ambiente exige entrar com o GitHub.",
+  "04d89edd3e98b8d0": "Há muitos acessos do GitHub aguardando neste ambiente. Tente novamente em instantes.",
+  "21f3316bb8fd885f": "Este ambiente não usa acesso com o GitHub.",
+  "97202f4fe51dff75": ["Código do GitHub ", ["code"]],
+  "cb4a1ff1f284d61c": [
+    "Abra ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " e digite este código:"
+  ],
+  "abdc6bed545d8095": "Aguardando o GitHub…",
+  "588e7dacd0f80881": [["host"], " exige login com o GitHub"],
+  "3253605a3ef0cc57": [
+    "Adicione ",
+    ["host"],
+    " novamente só com o endereço e depois entre com uma conta do GitHub permitida pelo proprietário."
+  ]
 }

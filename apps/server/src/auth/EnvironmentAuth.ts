@@ -25,6 +25,8 @@ import {
   type DpopFailureReason as DpopFailureReasonType,
   EnvironmentAuthCredentialFailureReason,
   type EnvironmentAuthCredentialFailureReason as EnvironmentAuthCredentialFailureReasonType,
+  AUTH_GITHUB_SUBJECT_PREFIX,
+  githubLoginFromAuthSubject,
   mcpClientScopes,
 } from "@t3tools/contracts";
 import { isLocalLoopbackHost } from "@t3tools/shared/hostClassification";
@@ -64,6 +66,30 @@ const DEFAULT_SESSION_SUBJECT = "cli-issued-session";
 export const INTERNAL_ADMINISTRATIVE_BOOTSTRAP_SUBJECT = "administrative-bootstrap";
 /** Sessions and pairing links T3 Connect minted for a device signed in to the linked account. */
 export const CLOUD_CONNECT_SUBJECT = "cloud-connect";
+
+// Credentials only the host machine can mint: the `t3` CLI's own sessions and the desktop
+// app's bootstrap for its bundled server. They stay the owner's way in when GitHub is down.
+const HOST_LOCAL_SUBJECTS: ReadonlySet<string> = new Set([
+  "cli",
+  DEFAULT_SESSION_SUBJECT,
+  "desktop-bootstrap",
+]);
+
+/** Whether a session or pairing subject may be used while the server requires GitHub sign-in. */
+function admitsSubjectUnderGitHubSignIn(
+  githubSignIn: ServerConfig.GitHubSignInConfig | undefined,
+  subject: string,
+): boolean {
+  if (githubSignIn === undefined || HOST_LOCAL_SUBJECTS.has(subject)) return true;
+  const login = githubLoginFromAuthSubject(subject);
+  return login !== undefined && githubSignIn.allowedUsers.includes(login.toLowerCase());
+}
+
+const githubSignInRequiredError = () =>
+  new ServerAuthInvalidCredentialError({
+    diagnostic: "This server requires GitHub sign-in.",
+    credentialFailureReason: "github_sign_in_required",
+  });
 
 export interface IssuedPairingLink {
   readonly id: string;
@@ -864,6 +890,13 @@ export const make = Effect.gen(function* () {
   const config = yield* ServerConfig.ServerConfig;
   const managedPolicy = yield* ManagedPolicy.ManagedPolicy;
   const devAuth = resolveReusableDevAuth(config);
+  const githubSignIn = config.githubSignIn;
+  // Checked at every use, so sessions from before GitHub sign-in was required, or for an
+  // account since taken off the allowlist, stop working without being revoked.
+  const admitSubject = <S extends { readonly subject: string }>(session: S) =>
+    admitsSubjectUnderGitHubSignIn(githubSignIn, session.subject)
+      ? Effect.succeed(session)
+      : Effect.fail(githubSignInRequiredError());
 
   const authenticateToken = (
     token: string,
@@ -883,6 +916,7 @@ export const make = Effect.gen(function* () {
       ),
       mapSessionVerificationErrors,
       Effect.flatMap(rejectMcpClientAudience),
+      Effect.flatMap(admitSubject),
       Effect.map((session) => ({
         sessionId: session.sessionId,
         subject: session.subject,
@@ -1019,6 +1053,7 @@ export const make = Effect.gen(function* () {
     if (devAuth?.matches(credential)) {
       return yield* sessions.verify(credential).pipe(
         mapSessionVerificationErrors,
+        Effect.flatMap(admitSubject),
         Effect.zipWith(
           DateTime.now,
           (session, now) =>
@@ -1047,7 +1082,7 @@ export const make = Effect.gen(function* () {
           );
     const grant = yield* bootstrapCredentials
       .consume(credential)
-      .pipe(Effect.mapError(toBootstrapExchangeError));
+      .pipe(Effect.mapError(toBootstrapExchangeError), Effect.flatMap(admitSubject));
     const session = yield* issueUnlessOthersRevokedSince(
       revocationsAtStart,
       sessions
@@ -1170,6 +1205,7 @@ export const make = Effect.gen(function* () {
             : toSessionVerificationError(cause),
         ),
       );
+    if (session.subject !== undefined) yield* admitSubject({ subject: session.subject });
     return yield* toAccessTokenResult(session);
   });
 
@@ -1181,6 +1217,7 @@ export const make = Effect.gen(function* () {
           requestMetadata,
           ...(requestedScopes !== undefined ? { requestedScopes } : {}),
         }).pipe(
+          Effect.flatMap(admitSubject),
           // Every T3 Connect key that gets in is remembered, so turning approval on later
           // keeps the devices already in use and lists them for review.
           Effect.tap((grant) =>
@@ -1303,7 +1340,8 @@ export const make = Effect.gen(function* () {
           .filter(
             (pairingLink) =>
               !excludedSubjects.includes(pairingLink.subject) &&
-              !pairingLink.subject.startsWith(MCP_APPROVAL_SUBJECT_PREFIX),
+              !pairingLink.subject.startsWith(MCP_APPROVAL_SUBJECT_PREFIX) &&
+              !pairingLink.subject.startsWith(AUTH_GITHUB_SUBJECT_PREFIX),
           )
           .map((link) => ({ ...link, ...authScopeResponse(link.scopes) }))
           .toSorted(
@@ -1634,7 +1672,11 @@ export const make = Effect.gen(function* () {
         if (websocketTicket && websocketTicket.trim().length > 0) {
           const session = yield* sessions
             .verifyWebSocketToken(websocketTicket)
-            .pipe(mapSessionVerificationErrors, Effect.flatMap(rejectMcpClientAudience));
+            .pipe(
+              mapSessionVerificationErrors,
+              Effect.flatMap(rejectMcpClientAudience),
+              Effect.flatMap(admitSubject),
+            );
           if (session.audience !== undefined && session.audience !== use) {
             return yield* new ServerAuthInvalidCredentialError({
               diagnostic: `WebSocket ticket was issued for the ${session.audience} route.`,

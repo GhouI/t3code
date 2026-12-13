@@ -2722,6 +2722,7 @@
   "1264a8595d7f54c0": "O relógio deste dispositivo está errado",
   "4b3c32488aeb6888": ["A sessão deste dispositivo em ", ["host"], " expirou"],
   "4f999b756625e3c9": ["O acesso deste dispositivo a ", ["host"], " foi revogado"],
+  "588e7dacd0f80881": [["host"], " exige login com o GitHub"],
   "2c0262f6931c8c4d": ["O T3 Code em ", ["host"], " não recebeu o login deste dispositivo"],
   "96b19540d3b0d48b": "O T3 Connect rejeitou a prova de login deste dispositivo",
   "133b5b6c6db541b9": ["O T3 Code em ", ["host"], " rejeitou a prova de login deste dispositivo"],
@@ -2802,6 +2803,11 @@
     " foi revogado. Pareie-o novamente com um novo link de pareamento de ",
     ["host"],
     "."
+  ],
+  "3253605a3ef0cc57": [
+    "Adicione ",
+    ["host"],
+    " novamente só com o endereço e depois entre com uma conta do GitHub permitida pelo proprietário."
   ],
   "2e7dc4607c528a79": "Tente novamente. Se continuar falhando, saia do T3 Connect e faça login novamente.",
   "16c7db717f07a9cc": [
@@ -2894,10 +2900,13 @@
     "). Remova esta conexão e adicione-a novamente."
   ],
   "57b997ea239b01eb": "O ambiente não recebeu credenciais para esta solicitação.",
+  "b553bbc8d7b535b3": "Este ambiente exige entrar com o GitHub.",
   "4e35f20768655e8d": "A sessão do ambiente expirou.",
   "3db2fe8775c0c11c": "A sessão do ambiente foi revogada.",
   "6a7eefcdebd51956": "A credencial do ambiente é inválida.",
   "0a923bdf389555ac": "A credencial do ambiente não concede o acesso necessário.",
+  "04d89edd3e98b8d0": "Há muitos acessos do GitHub aguardando neste ambiente. Tente novamente em instantes.",
+  "21f3316bb8fd885f": "Este ambiente não usa acesso com o GitHub.",
   "b554ce38015db36b": "O ambiente rejeitou a solicitação de autenticação.",
   "db50d2b507e02eee": "Não foi possível encontrar o endpoint do ambiente.",
   "4ae4eca99dafb0dc": "Este dispositivo está aguardando aprovação no host.",
@@ -9583,6 +9592,33 @@
   "49e3cf16b3ac3e5f": "Acesso",
   "9699d255b374e215": "O que ele pode fazer",
   "86f5769278f5fa4d": "Além da leitura, ele pode iniciar, enviar mensagens e parar threads, e nenhuma delas pode rodar com mais do que o modo que você escolher.",
+  "9a201edcb9716cb0": "Falha ao entrar com o GitHub.",
+  "1dc8452b246572fb": "A API da área de transferência não está disponível ao copiar o código do GitHub.",
+  "25a1f4a0fe30408f": "Não foi possível copiar o código do GitHub para a área de transferência.",
+  "7e1af7e45a4afe12": "Copiar código",
+  "0cd65deb55aac586": ["Abrir ", ["address"]],
+  "9269e7c92dfe8d72": "Pedindo ao GitHub um código de acesso…",
+  "15bcbf75f9302dd6": ["Conectado como @", ["login"], ". Iniciando sua sessão…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " não tem permissão neste servidor. Entre com uma conta do GitHub autorizada ou peça ao proprietário do servidor para adicionar a sua."
+  ],
+  "23c591e117991f9c": "O código expirou antes de concluir o acesso. Gere um novo código para tentar novamente.",
+  "269d940089a09390": "O acesso foi cancelado no GitHub.",
+  "f3884f4e29e50718": "Entrar com o GitHub",
+  "ae2b1f3f1ac809ef": "Gerar novo código",
+  "cc38403ba8969e37": "Tentar outra conta",
+  "54aa046892677e0e": "Tentar novamente",
+  "cb4a1ff1f284d61c": [
+    "Abra ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " e digite este código:"
+  ],
+  "abdc6bed545d8095": "Aguardando o GitHub…",
   "c23d250614736b26": "Este link adiciona um backend a este navegador. Continue somente se você confia nele.",
   "5d1c75098c21a509": "Este link de pareamento tem um host de backend inválido.",
   "48b511289e51ad01": "Falta o host do backend ou o token neste link de pareamento.",
@@ -9594,6 +9630,8 @@
   "8ac3744ac74d19db": "Este ambiente aceita tokens de pareamento de uso único. Links de pareamento podem abrir esta página diretamente, ou você pode colar o token aqui.",
   "7cb779231e4f820f": "Pareando com este ambiente",
   "99858026f977832b": "Validando o link de pareamento e preparando sua sessão.",
+  "c9bced027668b13b": "Entrar neste ambiente",
+  "590a18cc8016325c": "Este servidor só aceita contas do GitHub permitidas pelo proprietário. Entre com o GitHub para continuar.",
   "fc03a0237e29235f": "Parear com este ambiente",
   "4135d4b702fde4fb": "Cole um token de uso único ou um segredo de pareamento",
   "e9e3ed9c04e0efe7": "Pareando...",
@@ -9601,6 +9639,7 @@
   "82a09ed05494de55": "Conectando a este backend.",
   "286f560cf94d61be": [["environment"], " está salvo neste navegador."],
   "726870412367ce8a": "O ambiente está salvo neste navegador.",
+  "c7f61322466cd92c": "Este backend só aceita contas do GitHub permitidas pelo proprietário. Entre com o GitHub para adicioná-lo.",
   "e416bd50e982c826": [
     ["error"],
     " Se o backend aceitou este token de uso único, solicite um novo link de pareamento antes de tentar novamente."
@@ -10333,7 +10372,6 @@
   "40feda290b02e463": ["Linguagem: ", ["language"]],
   "851e344cd1d660bb": "Desativar quebra de linha",
   "7680872380257a67": "Quebrar linhas",
-  "7e1af7e45a4afe12": "Copiar código",
   "66b65f235fdd01aa": "Ações do bloco de código",
   "c68470373c7ae380": "Executar no terminal",
   "f8c4463601e2eb2e": "Detalhes",
@@ -11126,7 +11164,6 @@
   "99203222db28dd1c": "Esta cópia é somente leitura.",
   "be370e07948a1bd6": ["Abrir em ", ["machine"]],
   "8b89c0dbe806dc05": ["Não foi possível mover para ", ["machine"]],
-  "54aa046892677e0e": "Tentar novamente",
   "ad21c43bec138cbf": ["Não foi possível mover a thread para ", ["machine"]],
   "eb1ec0903b8ed338": "Esta máquina não tem máquinas vinculadas.",
   "36b67972144524cb": "Vincule uma em Configurações",
@@ -12339,6 +12376,11 @@
   "66c2203e8ec53f5e": "Não foi possível adicionar o backend",
   "54012076139dd46f": "Falha ao adicionar o backend.",
   "aed00530c8bb0c82": ["Adicionar o backend em ", ["origin"], "?"],
+  "bf57a585dfe34e7c": "Entre com o GitHub para adicionar este backend",
+  "ae383a9b5c23f3b0": [
+    ["origin"],
+    " recusa links de pareamento sozinhos. Abra Configurações, depois Ambientes, escolha Adicionar ambiente e digite só o endereço para entrar com o GitHub."
+  ],
   "f27e279e67a9c931": "Backend adicionado",
   "7a8dae29148e27a5": "O ambiente foi salvo e vai se reconectar quando o app iniciar.",
   "558601d482b1febd": "A janela capturada é grande demais para anexar.",
@@ -13452,7 +13494,6 @@
   "d884ad0270324bcf": "Não foi possível converter a imagem para PNG.",
   "0bf62ec4a057e34d": "Não foi possível entrar",
   "32597d36fc24d5f2": "Tente novamente ou pule por enquanto.",
-  "f3884f4e29e50718": "Entrar com o GitHub",
   "4ce0ed431793c08c": "Entrar com o Google",
   "ac1c9d60f51adb0b": "Entrar com e-mail",
   "02b46c0369b573ca": "Entrar com uma chave de acesso",
@@ -16110,6 +16151,13 @@
   "b8202934a70c3f04": "Parear outro ambiente com este cliente.",
   "6376c778fad07067": "Informe o host do backend e um código de pareamento.",
   "b9ef8b708adba03c": "Usa a configuração SSH local, o agent e túneis para o backend.",
+  "f0fd210760830742": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " só aceita contas do GitHub permitidas pelo proprietário. Entre com o GitHub para adicioná-lo."
+  ],
   "e147ee6a5a38e6cd": "Host",
   "5e11277c0af743da": "Cole uma URL de pareamento completa aqui para preencher os dois campos automaticamente.",
   "4573320c3e8ab4b7": "Esta máquina está na sua conta do T3 Connect. Use-a como rota alternativa.",
@@ -16316,6 +16364,7 @@
   "dd89d1ad1667ec1e": ["Conectado há ", ["duration"]],
   "4c036a30f07c7caf": ["Última conexão às ", ["time"]],
   "3590f38baae16865": "Ainda não conectado.",
+  "bee1dc08640d11db": "Conectado com o GitHub",
   "3d9febf0b185622d": "Escopos do cliente",
   "c01765f188188dcf": "Falha ao criar a URL de pareamento.",
   "78664316c3e044ca": "Não foi possível criar a URL de pareamento",
@@ -16328,6 +16377,19 @@
   "d15bc134303f23f2": "Padrão",
   "814f90c6276141ed": "Configurar",
   "deac3ea8d60804a3": "Desativar",
+  "dcd9794e30b9beef": "Login com GitHub obrigatório",
+  "5555a776e7a87fc0": [
+    [
+      "count",
+      "plural",
+      {
+        "=0": "Nenhuma sessão do GitHub ativa",
+        "one": [["count"], " sessão do GitHub ativa"],
+        "other": [["count"], " sessões do GitHub ativas"]
+      }
+    ]
+  ],
+  "f7b4fb54ff4ca9e4": "Contas do GitHub permitidas",
   "568aae4a722512f5": "Escopos concedidos",
   "95e792b0c8b0121a": "Crie um novo link para compartilhar a partir deste cliente.",
   "c70997735272aa6c": "Copie o token e faça o pareamento em outro cliente usando o host acessível deste backend.",
@@ -16348,6 +16410,15 @@
   "cbff27b770de81c2": "Configuração necessária",
   "1c5879d287821457": "Definir como padrão",
   "4082cde5252183e6": "Acessível em",
+  "944ac5b020154adc": [
+    "Cada dispositivo entra com uma conta do GitHub permitida; links de pareamento sozinhos são recusados. O proprietário do host altera esta lista com ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "--github-allowed-users"
+    },
+    " e uma reinicialização."
+  ],
   "61918b75e76d6335": "Equilibrado",
   "60be730d7d5032dc": "Desempenho",
   "1cf82eac83527dee": "Economia de bateria",
@@ -23341,6 +23412,7 @@
   "080ef65b235039f8": "Token de pareamento inválido. Verifique o token e tente novamente.",
   "eeb1387135b7fac1": "Tempo esgotado aguardando a sessão autenticada após a inicialização.",
   "aee0d3fc14ca731a": "Informe um token de pareamento para continuar.",
+  "410a2320e92f8bb5": "Há muitos logins do GitHub aguardando neste servidor. Tente novamente em instantes.",
   "819c3ca502415a0b": "O ambiente local está desativado.",
   "79183ccad52902e4": "Entrada do terminal",
   "44d5235a44eca3e1": "Histórico de rolagem do terminal",

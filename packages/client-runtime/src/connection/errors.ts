@@ -6,6 +6,7 @@ import type {
 import type { RelayProtectedError } from "@t3tools/contracts/relay";
 import type { ManagedRelayClientError } from "../relay/managedRelay.ts";
 import { msg } from "gt-i18n";
+import * as Schema from "effect/Schema";
 import { dpopFailureText, relayProtectedErrorText } from "../relay/errorPresentation.ts";
 import type { RemoteEnvironmentAuthError } from "../authorization/remote.ts";
 import { NETWORK_BLOCKING_HINT } from "../errors/network.ts";
@@ -250,6 +251,16 @@ function mapEnvironmentAuthInvalidError(
       failureCause: "missing_credential",
     });
   }
+  if (error.credentialFailureReason === "github_sign_in_required") {
+    return new ConnectionBlockedError({
+      reason: "authentication",
+      ...translatableDetail(msg("This environment requires signing in with GitHub.")),
+      traceId: error.traceId,
+      hop: "server",
+      via,
+      failureCause: "github_sign_in_required",
+    });
+  }
   if (error.credentialFailureReason === "session_expired") {
     return new ConnectionBlockedError({
       reason: "authentication",
@@ -320,9 +331,24 @@ export function mapRemoteEnvironmentError(
         via,
       });
     case "EnvironmentRequestInvalidError":
+      if (error.reason === "github_sign_in_busy") {
+        return new ConnectionTransientError({
+          reason: "remote-unavailable",
+          ...translatableDetail(
+            msg("Too many GitHub sign-ins are waiting on this environment. Try again shortly."),
+          ),
+          traceId: error.traceId,
+          hop: "server",
+          via,
+        });
+      }
       return new ConnectionBlockedError({
         reason: "configuration",
-        ...translatableDetail(msg("The environment rejected the authentication request.")),
+        ...translatableDetail(
+          error.reason === "github_sign_in_unavailable"
+            ? msg("This environment does not use GitHub sign-in.")
+            : msg("The environment rejected the authentication request."),
+        ),
         traceId: error.traceId,
         hop: "server",
         via,
@@ -361,7 +387,9 @@ export function mapRemoteEnvironmentError(
     case "EnvironmentInternalError":
       return new ConnectionTransientError({
         reason: "remote-unavailable",
-        ...translatableDetail(msg("The environment could not authorize the connection.")),
+        ...(error.reason === "github_sign_in_failed" && error.detail !== undefined
+          ? { detail: error.detail }
+          : translatableDetail(msg("The environment could not authorize the connection."))),
         traceId: error.traceId,
         hop: "server",
         via,
@@ -390,4 +418,11 @@ export function mapRemoteDpopEnvironmentError(
     return mapEnvironmentAuthInvalidError(error, connectionMethod, true);
   }
   return mapRemoteEnvironmentError(error, connectionMethod);
+}
+
+const isConnectionBlockedError = Schema.is(ConnectionBlockedError);
+
+/** The host refuses pairing codes alone; the person must sign in with GitHub there. */
+export function isGitHubSignInRequiredError(error: unknown): boolean {
+  return isConnectionBlockedError(error) && error.failureCause === "github_sign_in_required";
 }

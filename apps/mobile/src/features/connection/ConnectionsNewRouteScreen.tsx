@@ -24,8 +24,19 @@ import { useAppearancePreferences } from "../settings/appearance/AppearancePrefe
 import { SettingsScreen } from "../settings/components/SettingsScreen";
 import { AppText as Text, AppTextInput, type AppTextInputProps } from "../../components/ui/AppText";
 import { FrostedCutout } from "../../components/ui/FrostedCutout";
-import { buildPairingUrl, extractPairingUrlFromQrPayload, parsePairingUrl } from "./pairing";
-import { useRemoteConnections } from "../../state/use-remote-environment-registry";
+import {
+  buildPairingUrl,
+  extractPairingUrlFromQrPayload,
+  pairingHostUrl,
+  parsePairingUrl,
+} from "./pairing";
+import { GitHubSignInPanel } from "./GitHubSignInPanel";
+import { requiresGitHubSignIn } from "./githubSignIn";
+import {
+  type PairingOutcome,
+  useRemoteConnections,
+} from "../../state/use-remote-environment-registry";
+import { Button } from "../../components/ui/Button";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { hasCloudPublicConfig } from "../cloud/publicConfig";
 import { CloudEnvironmentRows } from "./CloudEnvironmentRows";
@@ -87,6 +98,8 @@ function PairingForm({
   const [codeInput, setCodeInput] = useState(initialPairing.code);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // Set while the host asks for GitHub sign-in instead of a pairing code.
+  const [githubSignInHost, setGithubSignInHost] = useState<string | null>(null);
   // The user's own edit or submit dismisses the dev auto-connect report.
   const [ownAttempt, setOwnAttempt] = useState(false);
   const autoConnect = autoConnectReport(
@@ -112,7 +125,7 @@ function PairingForm({
 
   const headerIconColor = useUniwindTheme()["--color-icon"];
 
-  const connectDisabled = connecting || hostInput.trim().length === 0;
+  const connectDisabled = connecting || githubSignInHost !== null || hostInput.trim().length === 0;
 
   const clearError = () => {
     setSubmitError(null);
@@ -164,6 +177,7 @@ function PairingForm({
       const { host, code } = parsePairingUrl(pairingUrl);
       setHostInput(host);
       setCodeInput(code);
+      setGithubSignInHost(null);
       onChangeConnectionPairingUrl(pairingUrl);
       setScanComplete(true);
       setScannerLocked(false);
@@ -181,16 +195,7 @@ function PairingForm({
     }
   };
 
-  const handleSubmit = async () => {
-    const pairingUrl = buildPairingUrl(hostInput, codeInput);
-    setOwnAttempt(true);
-    setSubmitError(null);
-    setIsSubmitting(true);
-    onChangeConnectionPairingUrl(pairingUrl);
-    const outcome = await onConnectPress(pairingUrl, routeFor);
-    if (!mountedRef.current) return;
-    setIsSubmitting(false);
-    setSubmitError(outcome.error);
+  const finishPairing = (outcome: PairingOutcome) => {
     if (!navigation.isFocused()) return;
     void Haptics.notificationAsync(
       outcome.ok
@@ -206,6 +211,41 @@ function PairingForm({
         leaveSettingsPage(navigation, workspaceHasColumns(), "SettingsEnvironments");
       }
     }
+  };
+
+  const handleSubmit = async () => {
+    const pairingUrl = buildPairingUrl(hostInput, codeInput);
+    setOwnAttempt(true);
+    setSubmitError(null);
+    setIsSubmitting(true);
+    if (codeInput.trim().length === 0) {
+      const host = pairingHostUrl(hostInput);
+      const githubSignIn = await requiresGitHubSignIn(host);
+      if (!mountedRef.current) return;
+      if (githubSignIn) {
+        setIsSubmitting(false);
+        setGithubSignInHost(host);
+        return;
+      }
+    }
+    onChangeConnectionPairingUrl(pairingUrl);
+    const outcome = await onConnectPress(pairingUrl, routeFor);
+    if (!mountedRef.current) return;
+    setIsSubmitting(false);
+    if (outcome.githubSignInRequired) {
+      setGithubSignInHost(pairingHostUrl(parsePairingUrl(pairingUrl).host));
+      return;
+    }
+    setSubmitError(outcome.error);
+    finishPairing(outcome);
+  };
+
+  // The credential is a one-time pairing code, so it is never kept in the form's saved link.
+  const redeemGitHubSignIn = async (host: string, credential: string) => {
+    const outcome = await onConnectPress(buildPairingUrl(host, credential), routeFor);
+    if (!mountedRef.current) return null;
+    finishPairing(outcome);
+    return outcome.ok ? null : (outcome.error ?? gt`Failed to pair with the environment.`);
   };
 
   return (
@@ -248,49 +288,67 @@ function PairingForm({
             }}
           />
 
-          <View collapsable={false} className="gap-2">
-            <Text className="px-4 text-sm font-t3-medium text-foreground-muted">
-              <T>Or enter it</T>
-            </Text>
-            <View
-              collapsable={false}
-              className={cn(
-                "overflow-hidden rounded-[26px] border-continuous border bg-grouped-card",
-                pairingConnectionError ? "border-danger-foreground" : "border-transparent",
-              )}
-            >
-              <PairingInputRow
-                label={gt`Address`}
-                keyboardType="url"
-                placeholder="192.168.1.100:3773"
-                value={hostInput}
-                onChangeText={handleHostChange}
+          {githubSignInHost !== null ? (
+            <View collapsable={false} className="gap-3">
+              <Text className="px-4 text-sm leading-normal text-foreground-muted">
+                {gt`${{ host: githubSignInHost }} only lets in GitHub accounts its owner allowed. Sign in with GitHub to add it.`}
+              </Text>
+              <GitHubSignInPanel
+                host={githubSignInHost}
+                redeem={(credential) => redeemGitHubSignIn(githubSignInHost, credential)}
               />
-              <View className="ml-4 border-t border-border-subtle" />
-              <PairingInputRow
-                label={gt({ context: "pairing code field" })`Code`}
-                placeholder={gt`Pairing code`}
-                returnKeyType="go"
-                value={codeInput}
-                onChangeText={handleCodeChange}
-                onSubmitEditing={() => {
-                  if (!connectDisabled) void handleSubmit();
-                }}
+              <Button
+                label={gt({ context: "button, leaves GitHub sign-in for the pairing form" })`Back`}
+                tone="text"
+                size="compact"
+                onPress={() => setGithubSignInHost(null)}
               />
             </View>
-            <Text
-              accessibilityLiveRegion="polite"
-              className={cn(
-                "px-4 text-sm leading-normal",
-                pairingConnectionError ? "text-danger-foreground" : "text-foreground-muted",
-              )}
-            >
-              {pairingConnectionError ??
-                (linked
-                  ? gt`Create a pairing code on ${{ environment: linked.label }}, in its Settings → Sharing & access or with \`t3 auth pairing create\`, and enter it here.`
-                  : gt`For machines on your local network or tailnet. The machine keeps its own provider credentials.`)}
-            </Text>
-          </View>
+          ) : (
+            <View collapsable={false} className="gap-2">
+              <Text className="px-4 text-sm font-t3-medium text-foreground-muted">
+                <T>Or enter it</T>
+              </Text>
+              <View
+                collapsable={false}
+                className={cn(
+                  "overflow-hidden rounded-[26px] border-continuous border bg-grouped-card",
+                  pairingConnectionError ? "border-danger-foreground" : "border-transparent",
+                )}
+              >
+                <PairingInputRow
+                  label={gt`Address`}
+                  keyboardType="url"
+                  placeholder="192.168.1.100:3773"
+                  value={hostInput}
+                  onChangeText={handleHostChange}
+                />
+                <View className="ml-4 border-t border-border-subtle" />
+                <PairingInputRow
+                  label={gt({ context: "pairing code field" })`Code`}
+                  placeholder={gt`Pairing code`}
+                  returnKeyType="go"
+                  value={codeInput}
+                  onChangeText={handleCodeChange}
+                  onSubmitEditing={() => {
+                    if (!connectDisabled) void handleSubmit();
+                  }}
+                />
+              </View>
+              <Text
+                accessibilityLiveRegion="polite"
+                className={cn(
+                  "px-4 text-sm leading-normal",
+                  pairingConnectionError ? "text-danger-foreground" : "text-foreground-muted",
+                )}
+              >
+                {pairingConnectionError ??
+                  (linked
+                    ? gt`Create a pairing code on ${{ environment: linked.label }}, in its Settings → Sharing & access or with \`t3 auth pairing create\`, and enter it here.`
+                    : gt`For machines on your local network or tailnet. The machine keeps its own provider credentials.`)}
+              </Text>
+            </View>
+          )}
 
           {hasCloudPublicConfig() ? <T3ConnectSection /> : null}
         </View>

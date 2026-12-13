@@ -26,6 +26,9 @@ import {
   AuthAccessTokenResult,
   AuthBrowserSessionRequest,
   AuthBrowserSessionResult,
+  AuthGitHubSignInPollRequest,
+  AuthGitHubSignInPollResult,
+  AuthGitHubSignInStartResult,
   AuthCreatePairingCredentialInput,
   AuthMcpApprovalDecisionRequest,
   AuthMcpApprovalDetails,
@@ -144,6 +147,8 @@ export const EnvironmentRequestInvalidReason = Schema.Literals([
   "speech_unavailable",
   "speech_busy",
   "session_key_required",
+  "github_sign_in_unavailable",
+  "github_sign_in_busy",
 ]);
 export type EnvironmentRequestInvalidReason = typeof EnvironmentRequestInvalidReason.Type;
 
@@ -161,6 +166,8 @@ export type EnvironmentAuthInvalidReason = typeof EnvironmentAuthInvalidReason.T
 export const EnvironmentAuthCredentialFailureReason = Schema.Literals([
   "session_expired",
   "session_revoked",
+  /** The server requires GitHub sign-in and this credential carries no allowed GitHub account. */
+  "github_sign_in_required",
 ]);
 export type EnvironmentAuthCredentialFailureReason =
   typeof EnvironmentAuthCredentialFailureReason.Type;
@@ -189,6 +196,7 @@ export const EnvironmentInternalErrorReason = Schema.Literals([
   "orchestration_thread_snapshot_failed",
   "orchestration_thread_bounded_snapshot_failed",
   "orchestration_thread_history_failed",
+  "github_sign_in_failed",
   "internal_error",
 ]);
 export type EnvironmentInternalErrorReason = typeof EnvironmentInternalErrorReason.Type;
@@ -429,6 +437,10 @@ const EnvironmentTokenExchangeErrors = [
   EnvironmentConnectApprovalPendingError,
   EnvironmentInternalError,
 ] as const;
+const EnvironmentGitHubSignInErrors = [
+  EnvironmentRequestInvalidError,
+  EnvironmentInternalError,
+] as const;
 const EnvironmentScopedOperationErrors = [
   EnvironmentScopeRequiredError,
   EnvironmentInternalError,
@@ -645,6 +657,19 @@ class EnvironmentAuthHttpApi extends HttpApiGroup.make("auth")
       payload: AuthTokenExchangeRequest,
       success: AuthAccessTokenResult,
       error: EnvironmentTokenExchangeErrors,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("githubSignInStart", "/api/auth/github/start", {
+      success: AuthGitHubSignInStartResult,
+      error: EnvironmentGitHubSignInErrors,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("githubSignInPoll", "/api/auth/github/poll", {
+      payload: AuthGitHubSignInPollRequest,
+      success: AuthGitHubSignInPollResult,
+      error: EnvironmentGitHubSignInErrors,
     }),
   )
   .add(

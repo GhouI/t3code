@@ -14159,7 +14159,14 @@
     " % sollten jetzt verbraucht sein"
   ],
   "7a101aceb8045610": [
-    ["count", "plural", { "one": [["count"], " läuft"], "other": [["count"], " laufen"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " läuft"],
+        "other": [["count"], " laufen"]
+      }
+    ]
   ],
   "ed38905fcb789a13": [
     "Deine Sitzung auf ",
@@ -14198,5 +14205,45 @@
     ")"
   ],
   "c868b348e6b2f4b0": "Aus Warteschlange entfernen",
-  "a8edc9a3b31cf829": "Aus Warteschlange entfernen?"
+  "a8edc9a3b31cf829": "Aus Warteschlange entfernen?",
+  "dfa812f3c3e4b42a": [
+    ["host"],
+    " lässt nur GitHub-Konten herein, die der Besitzer freigegeben hat. Melde dich mit GitHub an, um es hinzuzufügen."
+  ],
+  "b0327e50d5be67c3": "Zurück",
+  "9a201edcb9716cb0": "Anmeldung mit GitHub fehlgeschlagen.",
+  "89006f44aa04826b": ["Öffne ", ["address"], " und gib diesen Code ein:"],
+  "0cd65deb55aac586": [["address"], " öffnen"],
+  "6448b51d12984f94": "Warte auf GitHub…",
+  "9269e7c92dfe8d72": "GitHub wird nach einem Anmeldecode gefragt…",
+  "15bcbf75f9302dd6": ["Angemeldet als @", ["login"], ". Deine Sitzung wird gestartet…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " ist auf diesem Server nicht zugelassen. Melde dich mit einem zugelassenen GitHub-Konto an oder bitte den Besitzer des Servers, deines hinzuzufügen."
+  ],
+  "23c591e117991f9c": "Der Code ist abgelaufen, bevor die Anmeldung abgeschlossen war. Hol dir einen neuen Code, um es erneut zu versuchen.",
+  "269d940089a09390": "Die Anmeldung wurde auf GitHub abgebrochen.",
+  "f3884f4e29e50718": "Mit GitHub anmelden",
+  "ae2b1f3f1ac809ef": "Neuen Code anfordern",
+  "cc38403ba8969e37": "Anderes Konto verwenden",
+  "b553bbc8d7b535b3": "Diese Umgebung erfordert eine Anmeldung mit GitHub.",
+  "04d89edd3e98b8d0": "Zu viele GitHub-Anmeldungen warten auf diese Umgebung. Versuche es gleich noch einmal.",
+  "21f3316bb8fd885f": "Diese Umgebung verwendet keine GitHub-Anmeldung.",
+  "97202f4fe51dff75": ["GitHub-Code ", ["code"]],
+  "cb4a1ff1f284d61c": [
+    "Öffne ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " und gib diesen Code ein:"
+  ],
+  "abdc6bed545d8095": "Warte auf GitHub…",
+  "588e7dacd0f80881": [["host"], " erfordert eine Anmeldung mit GitHub"],
+  "3253605a3ef0cc57": [
+    "Füge ",
+    ["host"],
+    " erneut nur mit seiner Adresse hinzu und melde dich dann mit einem GitHub-Konto an, das sein Besitzer erlaubt hat."
+  ]
 }

@@ -14128,7 +14128,10 @@
     [
       "count",
       "plural",
-      { "one": [["count"], " en ejecución"], "other": [["count"], " en ejecución"] }
+      {
+        "one": [["count"], " en ejecución"],
+        "other": [["count"], " en ejecución"]
+      }
     ]
   ],
   "ed38905fcb789a13": [
@@ -14168,5 +14171,45 @@
     ")"
   ],
   "c868b348e6b2f4b0": "Quitar de la cola",
-  "a8edc9a3b31cf829": "¿Quitar de la cola?"
+  "a8edc9a3b31cf829": "¿Quitar de la cola?",
+  "dfa812f3c3e4b42a": [
+    ["host"],
+    " solo deja entrar a las cuentas de GitHub que su propietario autorizó. Inicia sesión con GitHub para añadirlo."
+  ],
+  "b0327e50d5be67c3": "Atrás",
+  "9a201edcb9716cb0": "No se pudo iniciar sesión con GitHub.",
+  "89006f44aa04826b": ["Abre ", ["address"], " e introduce este código:"],
+  "0cd65deb55aac586": ["Abrir ", ["address"]],
+  "6448b51d12984f94": "Esperando a GitHub…",
+  "9269e7c92dfe8d72": "Pidiendo a GitHub un código de inicio de sesión…",
+  "15bcbf75f9302dd6": ["Sesión iniciada como @", ["login"], ". Iniciando tu sesión…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " no tiene permiso en este servidor. Inicia sesión con una cuenta de GitHub autorizada o pide al propietario del servidor que añada la tuya."
+  ],
+  "23c591e117991f9c": "El código caducó antes de terminar el inicio de sesión. Obtén un código nuevo para volver a intentarlo.",
+  "269d940089a09390": "Se canceló el inicio de sesión en GitHub.",
+  "f3884f4e29e50718": "Iniciar sesión con GitHub",
+  "ae2b1f3f1ac809ef": "Obtener un código nuevo",
+  "cc38403ba8969e37": "Probar otra cuenta",
+  "b553bbc8d7b535b3": "Este entorno requiere iniciar sesión con GitHub.",
+  "04d89edd3e98b8d0": "Hay demasiados inicios de sesión de GitHub pendientes en este entorno. Vuelve a intentarlo en breve.",
+  "21f3316bb8fd885f": "Este entorno no usa el inicio de sesión con GitHub.",
+  "97202f4fe51dff75": ["Código de GitHub ", ["code"]],
+  "cb4a1ff1f284d61c": [
+    "Abre ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " e introduce este código:"
+  ],
+  "abdc6bed545d8095": "Esperando a GitHub…",
+  "588e7dacd0f80881": [["host"], " requiere iniciar sesión con GitHub"],
+  "3253605a3ef0cc57": [
+    "Añade ",
+    ["host"],
+    " de nuevo solo con su dirección y luego inicia sesión con una cuenta de GitHub que su propietario haya permitido."
+  ]
 }

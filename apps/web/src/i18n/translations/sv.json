@@ -2729,6 +2729,7 @@
   "1264a8595d7f54c0": "Den här enhetens klocka går fel",
   "4b3c32488aeb6888": ["Den här enhetens session på ", ["host"], " har gått ut"],
   "4f999b756625e3c9": ["Den här enhetens åtkomst till ", ["host"], " har återkallats"],
+  "588e7dacd0f80881": [["host"], " kräver inloggning med GitHub"],
   "2c0262f6931c8c4d": ["T3 Code på ", ["host"], " tog inte emot den här enhetens inloggning"],
   "96b19540d3b0d48b": "T3 Connect avvisade den här enhetens inloggningsbevis",
   "133b5b6c6db541b9": ["T3 Code på ", ["host"], " avvisade den här enhetens inloggningsbevis"],
@@ -2809,6 +2810,11 @@
     " har återkallats. Parkoppla den igen med en ny parkopplingslänk från ",
     ["host"],
     "."
+  ],
+  "3253605a3ef0cc57": [
+    "Lägg till ",
+    ["host"],
+    " igen med bara adressen och logga sedan in med ett GitHub-konto som ägaren har tillåtit."
   ],
   "2e7dc4607c528a79": "Försök igen. Om det fortsätter att misslyckas, logga ut från T3 Connect och logga in igen.",
   "16c7db717f07a9cc": [
@@ -2905,10 +2911,13 @@
     "). Ta bort anslutningen och lägg till den igen."
   ],
   "57b997ea239b01eb": "Miljön tog inte emot några autentiseringsuppgifter för den här begäran.",
+  "b553bbc8d7b535b3": "Den här miljön kräver inloggning med GitHub.",
   "4e35f20768655e8d": "Miljösessionen har gått ut.",
   "3db2fe8775c0c11c": "Miljösessionen har återkallats.",
   "6a7eefcdebd51956": "Miljöns autentiseringsuppgift är ogiltig.",
   "0a923bdf389555ac": "Miljöns autentiseringsuppgift ger inte den åtkomst som krävs.",
+  "04d89edd3e98b8d0": "För många GitHub-inloggningar väntar på den här miljön. Försök igen om en stund.",
+  "21f3316bb8fd885f": "Den här miljön använder inte inloggning med GitHub.",
   "b554ce38015db36b": "Miljön avvisade autentiseringsbegäran.",
   "db50d2b507e02eee": "Miljöns slutpunkt hittades inte.",
   "4ae4eca99dafb0dc": "Den här enheten väntar på godkännande på värden.",
@@ -9499,6 +9508,33 @@
   "49e3cf16b3ac3e5f": "Åtkomst",
   "9699d255b374e215": "Vad den får göra",
   "86f5769278f5fa4d": "Utöver endast läsning kan den starta, skicka meddelanden till och stoppa trådar, och ingen av dem kan köras med mer än det läge du väljer.",
+  "9a201edcb9716cb0": "Inloggningen med GitHub misslyckades.",
+  "1dc8452b246572fb": "Urklipps-API:et är inte tillgängligt när GitHub-koden kopieras.",
+  "25a1f4a0fe30408f": "Det gick inte att kopiera GitHub-koden till urklipp.",
+  "7e1af7e45a4afe12": "Kopiera kod",
+  "0cd65deb55aac586": ["Öppna ", ["address"]],
+  "9269e7c92dfe8d72": "Ber GitHub om en inloggningskod…",
+  "15bcbf75f9302dd6": ["Inloggad som @", ["login"], ". Startar din session…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " är inte tillåtet på den här servern. Logga in med ett tillåtet GitHub-konto, eller be serverns ägare att lägga till ditt."
+  ],
+  "23c591e117991f9c": "Koden gick ut innan inloggningen blev klar. Hämta en ny kod för att försöka igen.",
+  "269d940089a09390": "Inloggningen avbröts på GitHub.",
+  "f3884f4e29e50718": "Logga in med GitHub",
+  "ae2b1f3f1ac809ef": "Hämta en ny kod",
+  "cc38403ba8969e37": "Prova ett annat konto",
+  "54aa046892677e0e": "Försök igen",
+  "cb4a1ff1f284d61c": [
+    "Öppna ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " och ange den här koden:"
+  ],
+  "abdc6bed545d8095": "Väntar på GitHub…",
   "c23d250614736b26": "Den här länken lägger till en backend i den här webbläsaren. Fortsätt bara om du litar på den.",
   "5d1c75098c21a509": "Den här parkopplingslänken har en ogiltig backend-värd.",
   "48b511289e51ad01": "Den här parkopplingslänken saknar backend-värd eller token.",
@@ -9510,6 +9546,8 @@
   "8ac3744ac74d19db": "Den här miljön godtar engångstoken för parkoppling. Parkopplingslänkar kan öppna den här sidan direkt, eller så kan du klistra in token här.",
   "7cb779231e4f820f": "Parkopplar med den här miljön",
   "99858026f977832b": "Validerar parkopplingslänken och förbereder din session.",
+  "c9bced027668b13b": "Logga in i den här miljön",
+  "590a18cc8016325c": "Den här servern släpper bara in GitHub-konton som ägaren har tillåtit. Logga in med GitHub för att fortsätta.",
   "fc03a0237e29235f": "Parkoppla med den här miljön",
   "4135d4b702fde4fb": "Klistra in en engångstoken eller en parkopplingshemlighet",
   "e9e3ed9c04e0efe7": "Parkopplar...",
@@ -9517,6 +9555,7 @@
   "82a09ed05494de55": "Ansluter till den här backenden.",
   "286f560cf94d61be": [["environment"], " är sparad i den här webbläsaren."],
   "726870412367ce8a": "Miljön är sparad i den här webbläsaren.",
+  "c7f61322466cd92c": "Den här backenden släpper bara in GitHub-konton som ägaren har tillåtit. Logga in med GitHub för att lägga till den.",
   "e416bd50e982c826": [
     ["error"],
     " Om backenden godtog den här engångstoken, begär en ny parkopplingslänk innan du försöker igen."
@@ -10253,7 +10292,6 @@
   "40feda290b02e463": ["Språk: ", ["language"]],
   "851e344cd1d660bb": "Inaktivera radbrytning",
   "7680872380257a67": "Bryt rader",
-  "7e1af7e45a4afe12": "Kopiera kod",
   "66b65f235fdd01aa": "Åtgärder för kodblock",
   "c68470373c7ae380": "Kör i terminalen",
   "f8c4463601e2eb2e": "Detaljer",
@@ -11051,7 +11089,6 @@
   "99203222db28dd1c": "Den här kopian är skrivskyddad.",
   "be370e07948a1bd6": ["Öppna på ", ["machine"]],
   "8b89c0dbe806dc05": ["Det gick inte att flytta till ", ["machine"]],
-  "54aa046892677e0e": "Försök igen",
   "ad21c43bec138cbf": ["Det gick inte att flytta tråden till ", ["machine"]],
   "eb1ec0903b8ed338": "Den här datorn har inga länkade datorer.",
   "36b67972144524cb": "Länka en i Inställningar",
@@ -12251,6 +12288,11 @@
   "66c2203e8ec53f5e": "Kunde inte lägga till backend",
   "54012076139dd46f": "Det gick inte att lägga till backend.",
   "aed00530c8bb0c82": ["Lägga till backenden på ", ["origin"], "?"],
+  "bf57a585dfe34e7c": "Logga in med GitHub för att lägga till den här backenden",
+  "ae383a9b5c23f3b0": [
+    ["origin"],
+    " nekar parkopplingslänkar på egen hand. Öppna Inställningar, sedan Miljöer, välj Lägg till miljö och ange bara adressen för att logga in med GitHub."
+  ],
   "f27e279e67a9c931": "Backend tillagd",
   "7a8dae29148e27a5": "Miljön är sparad och återansluter när appen startar.",
   "558601d482b1febd": "Det inspelade fönstret är för stort för att bifogas.",
@@ -13357,7 +13399,6 @@
   "d884ad0270324bcf": "Bilden kunde inte konverteras till PNG.",
   "0bf62ec4a057e34d": "Det gick inte att logga in",
   "32597d36fc24d5f2": "Försök igen eller hoppa över nu.",
-  "f3884f4e29e50718": "Logga in med GitHub",
   "4ce0ed431793c08c": "Logga in med Google",
   "ac1c9d60f51adb0b": "Logga in med e-post",
   "02b46c0369b573ca": "Logga in med en nyckel",
@@ -15996,6 +16037,13 @@
   "b8202934a70c3f04": "Parkoppla en annan miljö med den här klienten.",
   "6376c778fad07067": "Ange en backend-värd och en parkopplingskod.",
   "b9ef8b708adba03c": "Använd lokal SSH-konfiguration, agent och tunnlar för backenden.",
+  "f0fd210760830742": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " släpper bara in GitHub-konton som ägaren har tillåtit. Logga in med GitHub för att lägga till den."
+  ],
   "e147ee6a5a38e6cd": "Värd",
   "5e11277c0af743da": "Klistra in en fullständig parkopplings-URL här för att fylla i båda fälten automatiskt.",
   "4573320c3e8ab4b7": "Den här datorn finns på ditt T3 Connect-konto. Använd den som reservväg.",
@@ -16202,6 +16250,7 @@
   "dd89d1ad1667ec1e": ["Ansluten i ", ["duration"]],
   "4c036a30f07c7caf": ["Senast ansluten ", ["time"]],
   "3590f38baae16865": "Inte ansluten än.",
+  "bee1dc08640d11db": "Inloggad med GitHub",
   "3d9febf0b185622d": "Klientomfång",
   "c01765f188188dcf": "Det gick inte att skapa parkopplings-URL.",
   "78664316c3e044ca": "Kunde inte skapa parkopplings-URL",
@@ -16214,6 +16263,19 @@
   "d15bc134303f23f2": "Standard",
   "814f90c6276141ed": "Konfigurera",
   "deac3ea8d60804a3": "Inaktivera",
+  "dcd9794e30b9beef": "GitHub-inloggning krävs",
+  "5555a776e7a87fc0": [
+    [
+      "count",
+      "plural",
+      {
+        "=0": "Inga aktiva GitHub-sessioner",
+        "one": [["count"], " aktiv GitHub-session"],
+        "other": [["count"], " aktiva GitHub-sessioner"]
+      }
+    ]
+  ],
+  "f7b4fb54ff4ca9e4": "Tillåtna GitHub-konton",
   "568aae4a722512f5": "Beviljade omfång",
   "95e792b0c8b0121a": "Skapa en ny länk att dela från den här klienten.",
   "c70997735272aa6c": "Kopiera token och parkoppla från en annan klient med den här backendens nåbara värd.",
@@ -16234,6 +16296,15 @@
   "cbff27b770de81c2": "Konfiguration krävs",
   "1c5879d287821457": "Ange som standard",
   "4082cde5252183e6": "Nås på",
+  "944ac5b020154adc": [
+    "Varje enhet loggar in med ett tillåtet GitHub-konto; parkopplingslänkar på egen hand nekas. Värdens ägare ändrar listan med ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "--github-allowed-users"
+    },
+    " och en omstart."
+  ],
   "61918b75e76d6335": "Balanserad",
   "60be730d7d5032dc": "Prestanda",
   "1cf82eac83527dee": "Batterisparläge",
@@ -23175,6 +23246,7 @@
   "080ef65b235039f8": "Ogiltig parkopplingstoken. Kontrollera token och försök igen.",
   "eeb1387135b7fac1": "Tidsgränsen överskreds i väntan på en autentiserad session efter uppstart.",
   "aee0d3fc14ca731a": "Ange en parkopplingstoken för att fortsätta.",
+  "410a2320e92f8bb5": "För många GitHub-inloggningar väntar på den här servern. Försök igen om en stund.",
   "819c3ca502415a0b": "Den lokala miljön är inaktiverad.",
   "79183ccad52902e4": "Terminalinmatning",
   "44d5235a44eca3e1": "Terminalens rullningshistorik",

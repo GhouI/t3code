@@ -1,4 +1,5 @@
 import {
+  AUTH_GITHUB_SUBJECT_PREFIX,
   AuthAdministrativeClientScopes,
   AuthStandardClientScopes,
   type AuthClientMetadata,
@@ -323,6 +324,11 @@ type ConsumeResult =
       readonly grant: BootstrapGrant;
     };
 
+// Agent approvals and GitHub sign-in credentials are redeemed by whoever asked for them.
+const isPurposeBoundSubject = (subject: string) =>
+  subject.startsWith(AuthPairingLinks.MCP_APPROVAL_SUBJECT_PREFIX) ||
+  subject.startsWith(AUTH_GITHUB_SUBJECT_PREFIX);
+
 const DEFAULT_ONE_TIME_TOKEN_TTL_MINUTES = Duration.minutes(5);
 
 const toPairingLink = (row: AuthPairingLinks.AuthPairingLinkRecord): AuthPairingLink => ({
@@ -510,7 +516,7 @@ const make = Effect.gen(function* () {
         ),
       );
     // Purpose-bound codes stay out of the pairing links and QR codes that clients show.
-    if (!subject.startsWith(AuthPairingLinks.MCP_APPROVAL_SUBJECT_PREFIX)) {
+    if (!isPurposeBoundSubject(subject)) {
       yield* emitUpsert({
         id,
         scopes: input?.scopes ?? AuthStandardClientScopes,
@@ -659,7 +665,7 @@ const make = Effect.gen(function* () {
         .pipe(Effect.mapError((cause) => new BootstrapCredentialConsumeAvailableError({ cause })));
 
       if (Option.isSome(consumed)) {
-        if (!consumed.value.subject.startsWith(AuthPairingLinks.MCP_APPROVAL_SUBJECT_PREFIX)) {
+        if (!isPurposeBoundSubject(consumed.value.subject)) {
           yield* emitRemoved(consumed.value.id);
         }
         return {

@@ -1,6 +1,8 @@
 import { msg } from "gt-i18n";
 import { detailFromError, translatableDetail } from "../errors/translatable.ts";
 import type {
+  AuthGitHubSignInPollResult,
+  AuthGitHubSignInStartResult,
   DesktopSshEnvironmentTarget,
   EnvironmentId,
   ExecutionEnvironmentDescriptor,
@@ -19,6 +21,8 @@ import * as HttpClient from "effect/http/HttpClient";
 import {
   bootstrapRemoteBearerSession,
   exchangeRemoteDpopAccessToken,
+  pollRemoteGitHubSignIn,
+  startRemoteGitHubSignIn,
 } from "../authorization/remote.ts";
 import {
   deriveWsBaseUrl,
@@ -111,6 +115,19 @@ export class ConnectionOnboarding extends Context.Service<
     readonly updateBearer: (
       input: BearerConnectionUpdateInput,
     ) => Effect.Effect<void, ConnectionAttemptError | Persistence.ConnectionPersistenceError>;
+    /**
+     * Starts GitHub sign-in on a host that requires it. The person enters the returned code on
+     * GitHub; `pollGitHubSignIn` then yields a one-time code for `registerPairing`.
+     */
+    readonly startGitHubSignIn: (input: {
+      readonly host: string;
+    }) => Effect.Effect<AuthGitHubSignInStartResult, ConnectionAttemptError>;
+    /** Whether `host` refuses pairing codes alone. False when it cannot be asked. */
+    readonly requiresGitHubSignIn: (input: { readonly host: string }) => Effect.Effect<boolean>;
+    readonly pollGitHubSignIn: (input: {
+      readonly host: string;
+      readonly flowId: string;
+    }) => Effect.Effect<AuthGitHubSignInPollResult, ConnectionAttemptError>;
     /** Whether `host` answers this device as `environmentId`. Nothing is sent but the question. */
     readonly reaches: (input: {
       readonly host: string;
@@ -391,6 +408,46 @@ const reachesEnvironment = Effect.fn("clientRuntime.connection.onboarding.reache
   Effect.orElseSucceed(() => false),
 );
 
+const githubSignInBaseUrl = (host: string) =>
+  Effect.try({
+    try: () => normalizeHttpBaseUrl(host),
+    catch: () =>
+      new ConnectionBlockedError({
+        reason: "configuration",
+        ...translatableDetail(msg("The environment URL is invalid.")),
+      }),
+  });
+
+const startGitHubSignIn = Effect.fn("clientRuntime.connection.onboarding.startGitHubSignIn")(
+  function* (input: { readonly host: string }) {
+    const httpBaseUrl = yield* githubSignInBaseUrl(input.host);
+    return yield* startRemoteGitHubSignIn({ httpBaseUrl }).pipe(
+      Effect.mapError((error) => mapRemoteEnvironmentError(error)),
+    );
+  },
+);
+
+const requiresGitHubSignIn = Effect.fn("clientRuntime.connection.onboarding.requiresGitHubSignIn")(
+  function* (input: { readonly host: string }) {
+    const httpBaseUrl = yield* githubSignInBaseUrl(input.host);
+    const descriptor = yield* fetchRemoteEnvironmentDescriptor({
+      httpBaseUrl,
+      timeoutMs: REACHABILITY_TIMEOUT_MS,
+    });
+    return descriptor.capabilities.githubSignIn === true;
+  },
+  Effect.orElseSucceed(() => false),
+);
+
+const pollGitHubSignIn = Effect.fn("clientRuntime.connection.onboarding.pollGitHubSignIn")(
+  function* (input: { readonly host: string; readonly flowId: string }) {
+    const httpBaseUrl = yield* githubSignInBaseUrl(input.host);
+    return yield* pollRemoteGitHubSignIn({ httpBaseUrl, flowId: input.flowId }).pipe(
+      Effect.mapError((error) => mapRemoteEnvironmentError(error)),
+    );
+  },
+);
+
 const isBearerProfile = Schema.is(BearerConnectionProfile);
 
 const updateBearerConnection = Effect.fn(
@@ -590,6 +647,24 @@ export const make = Effect.gen(function* () {
     reaches: Effect.fnUntraced(
       function* (input) {
         return yield* reachesEnvironment(input);
+      },
+      Effect.provideService(HttpClient.HttpClient, httpClient),
+    ),
+    startGitHubSignIn: Effect.fnUntraced(
+      function* (input) {
+        return yield* startGitHubSignIn(input);
+      },
+      Effect.provideService(HttpClient.HttpClient, httpClient),
+    ),
+    requiresGitHubSignIn: Effect.fnUntraced(
+      function* (input) {
+        return yield* requiresGitHubSignIn(input);
+      },
+      Effect.provideService(HttpClient.HttpClient, httpClient),
+    ),
+    pollGitHubSignIn: Effect.fnUntraced(
+      function* (input) {
+        return yield* pollGitHubSignIn(input);
       },
       Effect.provideService(HttpClient.HttpClient, httpClient),
     ),

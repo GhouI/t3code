@@ -3376,6 +3376,7 @@
   "1264a8595d7f54c0": "Zegar tego urządzenia jest źle ustawiony",
   "4b3c32488aeb6888": ["Sesja tego urządzenia na ", ["host"], " wygasła"],
   "4f999b756625e3c9": ["Dostęp tego urządzenia do ", ["host"], " został odwołany"],
+  "588e7dacd0f80881": [["host"], " wymaga logowania przez GitHub"],
   "2c0262f6931c8c4d": ["T3 Code na ", ["host"], " nie otrzymał logowania tego urządzenia"],
   "96b19540d3b0d48b": "T3 Connect odrzuciło dowód logowania tego urządzenia",
   "133b5b6c6db541b9": ["T3 Code na ", ["host"], " odrzucił dowód logowania tego urządzenia"],
@@ -3456,6 +3457,11 @@
     " został odwołany. Sparuj je ponownie z nowym linkiem parowania z ",
     ["host"],
     "."
+  ],
+  "3253605a3ef0cc57": [
+    "Dodaj ",
+    ["host"],
+    " ponownie, podając tylko jego adres, a potem zaloguj się kontem GitHub dozwolonym przez jego właściciela."
   ],
   "2e7dc4607c528a79": "Spróbuj ponownie. Jeśli błąd nadal występuje, wyloguj się z T3 Connect i zaloguj się ponownie.",
   "16c7db717f07a9cc": [
@@ -3548,10 +3554,13 @@
     "). Usuń to połączenie i dodaj je ponownie."
   ],
   "57b997ea239b01eb": "Środowisko nie otrzymało poświadczeń dla tego żądania.",
+  "b553bbc8d7b535b3": "To środowisko wymaga zalogowania się przez GitHub.",
   "4e35f20768655e8d": "Sesja środowiska wygasła.",
   "3db2fe8775c0c11c": "Sesja środowiska została odwołana.",
   "6a7eefcdebd51956": "Poświadczenie środowiska jest nieprawidłowe.",
   "0a923bdf389555ac": "Poświadczenie środowiska nie przyznaje wymaganego dostępu.",
+  "04d89edd3e98b8d0": "Na to środowisko czeka zbyt wiele logowań przez GitHub. Spróbuj ponownie za chwilę.",
+  "21f3316bb8fd885f": "To środowisko nie używa logowania przez GitHub.",
   "b554ce38015db36b": "Środowisko odrzuciło żądanie uwierzytelnienia.",
   "db50d2b507e02eee": "Nie udało się znaleźć punktu końcowego środowiska.",
   "4ae4eca99dafb0dc": "To urządzenie czeka na zatwierdzenie na hoście.",
@@ -10500,6 +10509,33 @@
   "49e3cf16b3ac3e5f": "Dostęp",
   "9699d255b374e215": "Co może robić",
   "86f5769278f5fa4d": "Poza tylko odczytem może uruchamiać wątki, wysyłać im wiadomości i zatrzymywać je, a żaden z nich nie może działać z uprawnieniami większymi niż wybrany tryb.",
+  "9a201edcb9716cb0": "Logowanie przez GitHub nie powiodło się.",
+  "1dc8452b246572fb": "Interfejs API schowka jest niedostępny podczas kopiowania kodu GitHub.",
+  "25a1f4a0fe30408f": "Nie udało się skopiować kodu GitHub do schowka.",
+  "7e1af7e45a4afe12": "Kopiuj kod",
+  "0cd65deb55aac586": ["Otwórz ", ["address"]],
+  "9269e7c92dfe8d72": "Pobieranie kodu logowania z GitHub…",
+  "15bcbf75f9302dd6": ["Zalogowano jako @", ["login"], ". Uruchamianie sesji…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " nie ma dostępu do tego serwera. Zaloguj się dozwolonym kontem GitHub albo poproś właściciela serwera o dodanie Twojego."
+  ],
+  "23c591e117991f9c": "Kod wygasł przed zakończeniem logowania. Pobierz nowy kod, aby spróbować ponownie.",
+  "269d940089a09390": "Logowanie zostało anulowane w GitHub.",
+  "f3884f4e29e50718": "Zaloguj się przez GitHub",
+  "ae2b1f3f1ac809ef": "Pobierz nowy kod",
+  "cc38403ba8969e37": "Użyj innego konta",
+  "54aa046892677e0e": "Spróbuj ponownie",
+  "cb4a1ff1f284d61c": [
+    "Otwórz ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " i wpisz ten kod:"
+  ],
+  "abdc6bed545d8095": "Czekanie na GitHub…",
   "c23d250614736b26": "Ten link dodaje backend do tej przeglądarki. Kontynuuj tylko, jeśli mu ufasz.",
   "5d1c75098c21a509": "Ten link parowania ma nieprawidłowy host backendu.",
   "48b511289e51ad01": "W tym linku parowania brakuje hosta backendu lub tokena.",
@@ -10511,6 +10547,8 @@
   "8ac3744ac74d19db": "To środowisko akceptuje jednorazowe tokeny parowania. Linki parowania mogą otwierać tę stronę bezpośrednio, a możesz też wkleić token tutaj.",
   "7cb779231e4f820f": "Parowanie z tym środowiskiem",
   "99858026f977832b": "Sprawdzanie linku parowania i przygotowywanie Twojej sesji.",
+  "c9bced027668b13b": "Zaloguj się do tego środowiska",
+  "590a18cc8016325c": "Ten serwer wpuszcza tylko konta GitHub dozwolone przez jego właściciela. Zaloguj się przez GitHub, aby kontynuować.",
   "fc03a0237e29235f": "Sparuj z tym środowiskiem",
   "4135d4b702fde4fb": "Wklej jednorazowy token lub sekret parowania",
   "e9e3ed9c04e0efe7": "Parowanie...",
@@ -10518,6 +10556,7 @@
   "82a09ed05494de55": "Łączenie z tym backendem.",
   "286f560cf94d61be": [["environment"], " jest zapisane w tej przeglądarce."],
   "726870412367ce8a": "Środowisko jest zapisane w tej przeglądarce.",
+  "c7f61322466cd92c": "Ten backend wpuszcza tylko konta GitHub dozwolone przez jego właściciela. Zaloguj się przez GitHub, aby go dodać.",
   "e416bd50e982c826": [
     ["error"],
     " Jeśli backend przyjął ten jednorazowy token, przed ponowieniem poproś o nowy link parowania."
@@ -11274,7 +11313,6 @@
   "40feda290b02e463": ["Język: ", ["language"]],
   "851e344cd1d660bb": "Wyłącz zawijanie wierszy",
   "7680872380257a67": "Zawijaj wiersze",
-  "7e1af7e45a4afe12": "Kopiuj kod",
   "66b65f235fdd01aa": "Akcje bloku kodu",
   "c68470373c7ae380": "Uruchom w terminalu",
   "f8c4463601e2eb2e": "Szczegóły",
@@ -12087,7 +12125,6 @@
   "99203222db28dd1c": "Ta kopia jest tylko do odczytu.",
   "be370e07948a1bd6": ["Otwórz na ", ["machine"]],
   "8b89c0dbe806dc05": ["Nie udało się przenieść na ", ["machine"]],
-  "54aa046892677e0e": "Spróbuj ponownie",
   "ad21c43bec138cbf": ["Nie udało się przenieść wątku na ", ["machine"]],
   "eb1ec0903b8ed338": "Ten komputer nie ma powiązanych komputerów.",
   "36b67972144524cb": "Powiąż jeden w Ustawieniach",
@@ -13352,6 +13389,11 @@
   "66c2203e8ec53f5e": "Nie udało się dodać backendu",
   "54012076139dd46f": "Nie udało się dodać backendu.",
   "aed00530c8bb0c82": ["Dodać backend pod ", ["origin"], "?"],
+  "bf57a585dfe34e7c": "Zaloguj się przez GitHub, aby dodać ten backend",
+  "ae383a9b5c23f3b0": [
+    ["origin"],
+    " odrzuca same linki parowania. Otwórz Ustawienia, potem Środowiska, wybierz Dodaj środowisko i wpisz tylko jego adres, aby zalogować się przez GitHub."
+  ],
   "f27e279e67a9c931": "Backend dodany",
   "7a8dae29148e27a5": "Środowisko jest zapisane i połączy się ponownie przy uruchomieniu aplikacji.",
   "558601d482b1febd": "Przechwycone okno jest za duże do załączenia.",
@@ -14498,7 +14540,6 @@
   "d884ad0270324bcf": "Nie udało się przekonwertować obrazu na PNG.",
   "0bf62ec4a057e34d": "Nie udało się zalogować",
   "32597d36fc24d5f2": "Spróbuj ponownie lub pomiń na razie.",
-  "f3884f4e29e50718": "Zaloguj się przez GitHub",
   "4ce0ed431793c08c": "Zaloguj się przez Google",
   "ac1c9d60f51adb0b": "Zaloguj się przez e-mail",
   "02b46c0369b573ca": "Zaloguj się kluczem dostępu",
@@ -17422,6 +17463,13 @@
   "b8202934a70c3f04": "Sparuj inne środowisko z tym klientem.",
   "6376c778fad07067": "Wprowadź host backendu i kod parowania.",
   "b9ef8b708adba03c": "Użyj lokalnej konfiguracji SSH, agenta i tuneli dla backendu.",
+  "f0fd210760830742": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " wpuszcza tylko konta GitHub dozwolone przez jego właściciela. Zaloguj się przez GitHub, aby go dodać."
+  ],
   "e147ee6a5a38e6cd": "Host",
   "5e11277c0af743da": "Wklej tutaj pełny adres URL parowania, aby wypełnić oba pola automatycznie.",
   "4573320c3e8ab4b7": "Ten komputer jest na Twoim koncie T3 Connect. Użyj go jako trasy zapasowej.",
@@ -17629,6 +17677,7 @@
   "dd89d1ad1667ec1e": ["Połączono od ", ["duration"]],
   "4c036a30f07c7caf": ["Ostatnio połączono ", ["time"]],
   "3590f38baae16865": "Jeszcze nie połączono.",
+  "bee1dc08640d11db": "Zalogowano przez GitHub",
   "3d9febf0b185622d": "Zakresy klienta",
   "c01765f188188dcf": "Nie udało się utworzyć adresu URL parowania.",
   "78664316c3e044ca": "Nie udało się utworzyć adresu URL parowania",
@@ -17641,6 +17690,21 @@
   "d15bc134303f23f2": "Domyślne",
   "814f90c6276141ed": "Konfiguracja",
   "deac3ea8d60804a3": "Wyłącz",
+  "dcd9794e30b9beef": "Wymagane logowanie przez GitHub",
+  "5555a776e7a87fc0": [
+    [
+      "count",
+      "plural",
+      {
+        "=0": "Brak aktywnych sesji GitHub",
+        "one": [["count"], " aktywna sesja GitHub"],
+        "few": [["count"], " aktywne sesje GitHub"],
+        "many": [["count"], " aktywnych sesji GitHub"],
+        "other": [["count"], " aktywnych sesji GitHub"]
+      }
+    ]
+  ],
+  "f7b4fb54ff4ca9e4": "Dozwolone konta GitHub",
   "568aae4a722512f5": "Nadane zakresy",
   "95e792b0c8b0121a": "Utwórz nowy link do udostępnienia z tego klienta.",
   "c70997735272aa6c": "Skopiuj token i sparuj z innego klienta, używając osiągalnego hosta tego backendu.",
@@ -17661,6 +17725,15 @@
   "cbff27b770de81c2": "Wymagana konfiguracja",
   "1c5879d287821457": "Ustaw jako domyślne",
   "4082cde5252183e6": "Osiągalny pod",
+  "944ac5b020154adc": [
+    "Każde urządzenie loguje się dozwolonym kontem GitHub; same linki parowania są odrzucane. Właściciel hosta zmienia tę listę za pomocą ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "--github-allowed-users"
+    },
+    " i ponownego uruchomienia."
+  ],
   "61918b75e76d6335": "Zrównoważony",
   "60be730d7d5032dc": "Wydajność",
   "1cf82eac83527dee": "Oszczędzanie baterii",
@@ -24962,6 +25035,7 @@
   "080ef65b235039f8": "Nieprawidłowy token parowania. Sprawdź token i spróbuj ponownie.",
   "eeb1387135b7fac1": "Przekroczono limit czasu oczekiwania na uwierzytelnioną sesję po bootstrapie.",
   "aee0d3fc14ca731a": "Podaj token parowania, aby kontynuować.",
+  "410a2320e92f8bb5": "Na tym serwerze czeka zbyt wiele logowań przez GitHub. Spróbuj ponownie za chwilę.",
   "819c3ca502415a0b": "Lokalne środowisko jest wyłączone.",
   "79183ccad52902e4": "Wejście terminala",
   "44d5235a44eca3e1": "Historia przewijania terminala",

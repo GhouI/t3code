@@ -134,6 +134,27 @@ model.
   than an MCP tool. The same route mints a code that links another environment at a chosen access
   level, and the linking side's RPC requires the caller to hold that level's scopes.
 
+### GitHub sign-in
+
+With `githubSignIn` in [`ServerConfig`](../../apps/server/src/config.ts), an allowed GitHub login is
+the only way into a client session. [`GitHubDeviceAuth`](../../apps/server/src/auth/GitHubDeviceAuth.ts)
+runs GitHub's device flow so the server needs no client secret or callback URL, keeps device codes
+in memory only, and discards the GitHub token once `/user` names the login.
+
+- **One session machinery.** A successful sign-in mints a short-lived, purpose-bound one-time
+  pairing code with subject `github:<login>` and hands it to the client that holds the flow id. The
+  client redeems it through the normal browser-session or `/oauth/token` exchange, so cookies,
+  bearer and DPoP sessions, renewal and revocation stay unchanged. These codes never appear in
+  pairing-link listings.
+- **Admission at every use, not at issuance.** `EnvironmentAuth` checks the subject on every HTTP
+  request, WebSocket ticket, renewal and bootstrap exchange. Sessions from before the mode was on,
+  and those of logins later dropped from the allowlist, stop working without a revoke; a refused
+  pairing code is spent. Only host-local subjects (`cli`, `cli-issued-session`,
+  `desktop-bootstrap`) pass without a GitHub login: anyone who can mint them already runs as the
+  server's OS user, and they are the owner's way in when GitHub is unreachable. MCP client and
+  peer-link sessions stay on their own `/mcp` path and are not re-checked; approving one already
+  takes a signed-in session.
+
 ### Desktop frontend selection
 
 The [native picker](../../apps/desktop/src/window/DesktopFrontendPicker.ts) authorizes code and future edits to run with the desktop bridge and the existing app origin. Keep this decision outside renderer IPC, synced settings, deep links and agent tools. The desktop preference pins a canonical build folder or a development server origin and worktree public key. A URL alone cannot establish which checkout now owns a port.

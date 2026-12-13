@@ -1,6 +1,8 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import type {
   AuthBrowserSessionResult,
+  AuthGitHubSignInPollResult,
+  AuthGitHubSignInStartResult,
   AuthClientMetadata,
   AuthConnectDeviceRequest,
   AuthEnvironmentScope,
@@ -34,6 +36,7 @@ const PrimaryEnvironmentRequestOperation = Schema.Literals([
   "list-client-sessions",
   "revoke-client-session",
   "revoke-other-client-sessions",
+  "github-sign-in",
 ]);
 type PrimaryEnvironmentRequestOperation = typeof PrimaryEnvironmentRequestOperation.Type;
 
@@ -247,6 +250,65 @@ async function exchangeBootstrapCredential(credential: string): Promise<AuthBrow
   });
 }
 
+export class PrimaryEnvironmentGitHubSignInError extends Schema.TaggedError<PrimaryEnvironmentGitHubSignInError>()(
+  "PrimaryEnvironmentGitHubSignInError",
+  {
+    detail: Schema.optional(Schema.String),
+    busy: Schema.Boolean,
+    cause: Schema.Defect(),
+  },
+) {
+  override get message(): string {
+    // The server's detail explains GitHub's answer, such as an OAuth App without device flow.
+    return (
+      this.detail ??
+      (this.busy
+        ? m(msg("Too many GitHub sign-ins are waiting on this server. Try again shortly."))
+        : m(msg("GitHub sign-in failed.")))
+    );
+  }
+}
+
+function toGitHubSignInError(error: unknown): Error {
+  if (isEnvironmentHttpCommonError(error)) {
+    if (error._tag === "EnvironmentInternalError" && error.reason === "github_sign_in_failed") {
+      return new PrimaryEnvironmentGitHubSignInError({
+        ...(error.detail === undefined ? {} : { detail: error.detail }),
+        busy: false,
+        cause: error,
+      });
+    }
+    if (error._tag === "EnvironmentRequestInvalidError" && error.reason === "github_sign_in_busy") {
+      return new PrimaryEnvironmentGitHubSignInError({ busy: true, cause: error });
+    }
+  }
+  return PrimaryEnvironmentRequestError.fromCause({ operation: "github-sign-in", cause: error });
+}
+
+export async function startPrimaryGitHubSignIn(): Promise<AuthGitHubSignInStartResult> {
+  try {
+    return await runPrimaryHttp(
+      PrimaryEnvironmentHttpClient.pipe(
+        Effect.flatMap((client) => client.auth.githubSignInStart({})),
+      ),
+    );
+  } catch (error) {
+    throw toGitHubSignInError(error);
+  }
+}
+
+export async function pollPrimaryGitHubSignIn(flowId: string): Promise<AuthGitHubSignInPollResult> {
+  try {
+    return await runPrimaryHttp(
+      PrimaryEnvironmentHttpClient.pipe(
+        Effect.flatMap((client) => client.auth.githubSignInPoll({ payload: { flowId } })),
+      ),
+    );
+  } catch (error) {
+    throw toGitHubSignInError(error);
+  }
+}
+
 async function waitForAuthenticatedSessionAfterBootstrap(): Promise<AuthSessionState> {
   const startedAt = Date.now();
 
@@ -315,11 +377,15 @@ function isTransportError(error: unknown): boolean {
 
 async function bootstrapServerAuth(urlCredential: string | null): Promise<ServerAuthGateState> {
   const currentSession = await fetchSessionState();
-  if (currentSession.authenticated && !urlCredential) {
+  const githubSignInRequired = currentSession.auth.githubSignInRequired === true;
+  if (currentSession.authenticated && (!urlCredential || githubSignInRequired)) {
     return { status: "authenticated" };
   }
 
-  const bootstrapCredential = urlCredential ?? getDesktopBootstrapCredential();
+  // A pairing link alone is refused while GitHub sign-in is required: show the sign-in page
+  // rather than spend the link. The desktop app's own bootstrap still signs in.
+  const bootstrapCredential =
+    (githubSignInRequired ? null : urlCredential) ?? getDesktopBootstrapCredential();
   if (!bootstrapCredential) {
     return {
       status: "requires-auth",
@@ -366,6 +432,12 @@ export async function resolveInitialServerAuthGateState(): Promise<ServerAuthGat
   }
   if (explicitPairingRequested) {
     const currentSession = await fetchSessionState();
+    // The server refuses pairing links alone: drop the token and keep or ask for a GitHub session.
+    if (currentSession.auth.githubSignInRequired === true) {
+      explicitPairingRequested = false;
+      stripPairingTokenFromUrl();
+      if (currentSession.authenticated) return { status: "authenticated" };
+    }
     return { status: "requires-auth", auth: currentSession.auth };
   }
 

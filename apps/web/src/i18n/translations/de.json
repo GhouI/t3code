@@ -2743,6 +2743,7 @@
   "1264a8595d7f54c0": "Die Uhr dieses Geräts geht falsch",
   "4b3c32488aeb6888": ["Die Sitzung dieses Geräts auf ", ["host"], " ist abgelaufen"],
   "4f999b756625e3c9": ["Der Zugriff dieses Geräts auf ", ["host"], " wurde widerrufen"],
+  "588e7dacd0f80881": [["host"], " erfordert eine Anmeldung mit GitHub"],
   "2c0262f6931c8c4d": ["T3 Code auf ", ["host"], " hat die Anmeldung dieses Geräts nicht erhalten"],
   "96b19540d3b0d48b": "T3 Connect hat den Anmeldenachweis dieses Geräts abgelehnt",
   "133b5b6c6db541b9": [
@@ -2831,6 +2832,11 @@
     " wurde widerrufen. Kopple es erneut mit einem neuen Kopplungslink von ",
     ["host"],
     "."
+  ],
+  "3253605a3ef0cc57": [
+    "Füge ",
+    ["host"],
+    " erneut nur mit seiner Adresse hinzu und melde dich dann mit einem GitHub-Konto an, das sein Besitzer erlaubt hat."
   ],
   "2e7dc4607c528a79": "Versuche es erneut. Wenn es weiterhin fehlschlägt, melde dich bei T3 Connect ab und wieder an.",
   "16c7db717f07a9cc": [
@@ -2923,10 +2929,13 @@
     "). Entferne diese Verbindung und füge sie erneut hinzu."
   ],
   "57b997ea239b01eb": "Die Umgebung hat keine Zugangsdaten für diese Anfrage erhalten.",
+  "b553bbc8d7b535b3": "Diese Umgebung erfordert eine Anmeldung mit GitHub.",
   "4e35f20768655e8d": "Die Umgebungssitzung ist abgelaufen.",
   "3db2fe8775c0c11c": "Die Umgebungssitzung wurde widerrufen.",
   "6a7eefcdebd51956": "Die Zugangsdaten der Umgebung sind ungültig.",
   "0a923bdf389555ac": "Die Zugangsdaten der Umgebung gewähren nicht den erforderlichen Zugriff.",
+  "04d89edd3e98b8d0": "Zu viele GitHub-Anmeldungen warten auf diese Umgebung. Versuche es gleich noch einmal.",
+  "21f3316bb8fd885f": "Diese Umgebung verwendet keine GitHub-Anmeldung.",
   "b554ce38015db36b": "Die Umgebung hat die Authentifizierungsanfrage abgelehnt.",
   "db50d2b507e02eee": "Der Endpunkt der Umgebung wurde nicht gefunden.",
   "4ae4eca99dafb0dc": "Dieses Gerät wartet auf die Genehmigung auf dem Host.",
@@ -9631,6 +9640,33 @@
   "49e3cf16b3ac3e5f": "Zugriff",
   "9699d255b374e215": "Was es tun darf",
   "86f5769278f5fa4d": "Über das reine Lesen hinaus kann es Threads starten, Nachrichten senden und Threads stoppen, und keiner davon kann mit mehr als dem gewählten Modus laufen.",
+  "9a201edcb9716cb0": "Anmeldung mit GitHub fehlgeschlagen.",
+  "1dc8452b246572fb": "Die Zwischenablage-API ist beim Kopieren des GitHub-Codes nicht verfügbar.",
+  "25a1f4a0fe30408f": "Der GitHub-Code konnte nicht in die Zwischenablage kopiert werden.",
+  "7e1af7e45a4afe12": "Code kopieren",
+  "0cd65deb55aac586": [["address"], " öffnen"],
+  "9269e7c92dfe8d72": "GitHub wird nach einem Anmeldecode gefragt…",
+  "15bcbf75f9302dd6": ["Angemeldet als @", ["login"], ". Deine Sitzung wird gestartet…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " ist auf diesem Server nicht zugelassen. Melde dich mit einem zugelassenen GitHub-Konto an oder bitte den Besitzer des Servers, deines hinzuzufügen."
+  ],
+  "23c591e117991f9c": "Der Code ist abgelaufen, bevor die Anmeldung abgeschlossen war. Hol dir einen neuen Code, um es erneut zu versuchen.",
+  "269d940089a09390": "Die Anmeldung wurde auf GitHub abgebrochen.",
+  "f3884f4e29e50718": "Mit GitHub anmelden",
+  "ae2b1f3f1ac809ef": "Neuen Code anfordern",
+  "cc38403ba8969e37": "Anderes Konto verwenden",
+  "54aa046892677e0e": "Erneut versuchen",
+  "cb4a1ff1f284d61c": [
+    "Öffne ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " und gib diesen Code ein:"
+  ],
+  "abdc6bed545d8095": "Warte auf GitHub…",
   "c23d250614736b26": "Dieser Link fügt diesem Browser ein Backend hinzu. Fahre nur fort, wenn du ihm vertraust.",
   "5d1c75098c21a509": "Dieser Kopplungslink enthält einen ungültigen Backend-Host.",
   "48b511289e51ad01": "Diesem Kopplungslink fehlen Backend-Host oder Token.",
@@ -9642,6 +9678,8 @@
   "8ac3744ac74d19db": "Diese Umgebung akzeptiert einmalige Kopplungstokens. Kopplungslinks können diese Seite direkt öffnen, oder du fügst das Token hier ein.",
   "7cb779231e4f820f": "Kopplung mit dieser Umgebung",
   "99858026f977832b": "Der Kopplungslink wird geprüft und deine Sitzung vorbereitet.",
+  "c9bced027668b13b": "Bei dieser Umgebung anmelden",
+  "590a18cc8016325c": "Dieser Server lässt nur GitHub-Konten zu, die sein Besitzer erlaubt hat. Melde dich mit GitHub an, um fortzufahren.",
   "fc03a0237e29235f": "Mit dieser Umgebung koppeln",
   "4135d4b702fde4fb": "Einmaltoken oder Kopplungsgeheimnis einfügen",
   "e9e3ed9c04e0efe7": "Wird gekoppelt...",
@@ -9649,6 +9687,7 @@
   "82a09ed05494de55": "Verbindung mit diesem Backend.",
   "286f560cf94d61be": [["environment"], " ist in diesem Browser gespeichert."],
   "726870412367ce8a": "Die Umgebung ist in diesem Browser gespeichert.",
+  "c7f61322466cd92c": "Dieses Backend lässt nur GitHub-Konten zu, die sein Besitzer erlaubt hat. Melde dich mit GitHub an, um es hinzuzufügen.",
   "e416bd50e982c826": [
     ["error"],
     " Falls das Backend dieses Einmaltoken akzeptiert hat, fordere vor einem neuen Versuch einen neuen Kopplungslink an."
@@ -10386,7 +10425,6 @@
   "40feda290b02e463": ["Sprache: ", ["language"]],
   "851e344cd1d660bb": "Zeilenumbruch deaktivieren",
   "7680872380257a67": "Zeilen umbrechen",
-  "7e1af7e45a4afe12": "Code kopieren",
   "66b65f235fdd01aa": "Aktionen für Codeblock",
   "c68470373c7ae380": "Im Terminal ausführen",
   "f8c4463601e2eb2e": "Details",
@@ -11219,7 +11257,6 @@
   "99203222db28dd1c": "Diese Kopie ist schreibgeschützt.",
   "be370e07948a1bd6": ["Auf ", ["machine"], " öffnen"],
   "8b89c0dbe806dc05": ["Verschieben nach ", ["machine"], " fehlgeschlagen"],
-  "54aa046892677e0e": "Erneut versuchen",
   "ad21c43bec138cbf": ["Der Thread konnte nicht nach ", ["machine"], " verschoben werden"],
   "eb1ec0903b8ed338": "Dieser Rechner hat keine verknüpften Rechner.",
   "36b67972144524cb": "Verknüpfe einen in den Einstellungen",
@@ -12425,6 +12462,11 @@
   "66c2203e8ec53f5e": "Backend konnte nicht hinzugefügt werden",
   "54012076139dd46f": "Backend konnte nicht hinzugefügt werden.",
   "aed00530c8bb0c82": ["Das Backend unter ", ["origin"], " hinzufügen?"],
+  "bf57a585dfe34e7c": "Mit GitHub anmelden, um dieses Backend hinzuzufügen",
+  "ae383a9b5c23f3b0": [
+    ["origin"],
+    " lehnt Pairing-Links allein ab. Öffne die Einstellungen, dann Umgebungen, wähle Umgebung hinzufügen und gib nur die Adresse ein, um dich mit GitHub anzumelden."
+  ],
   "f27e279e67a9c931": "Backend hinzugefügt",
   "7a8dae29148e27a5": "Die Umgebung ist gespeichert und verbindet sich beim App-Start neu.",
   "558601d482b1febd": "Das erfasste Fenster ist zu groß zum Anhängen.",
@@ -13547,7 +13589,6 @@
   "d884ad0270324bcf": "Das Bild konnte nicht in PNG umgewandelt werden.",
   "0bf62ec4a057e34d": "Anmeldung fehlgeschlagen",
   "32597d36fc24d5f2": "Versuche es erneut oder überspringe es vorerst.",
-  "f3884f4e29e50718": "Mit GitHub anmelden",
   "4ce0ed431793c08c": "Mit Google anmelden",
   "ac1c9d60f51adb0b": "Mit E-Mail anmelden",
   "02b46c0369b573ca": "Mit einem Passkey anmelden",
@@ -16140,6 +16181,13 @@
   "b8202934a70c3f04": "Eine weitere Umgebung mit diesem Client koppeln.",
   "6376c778fad07067": "Gib einen Backend-Host und einen Kopplungscode ein.",
   "b9ef8b708adba03c": "Lokale SSH-Konfiguration, Agent und Tunnel für das Backend verwenden.",
+  "f0fd210760830742": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " lässt nur GitHub-Konten zu, die sein Besitzer erlaubt hat. Melde dich mit GitHub an, um es hinzuzufügen."
+  ],
   "e147ee6a5a38e6cd": "Host",
   "5e11277c0af743da": "Füge hier eine vollständige Kopplungs-URL ein, um beide Felder automatisch auszufüllen.",
   "4573320c3e8ab4b7": "Dieser Rechner ist in deinem T3-Connect-Konto. Verwende ihn als Ausweichroute.",
@@ -16346,6 +16394,7 @@
   "dd89d1ad1667ec1e": ["Seit ", ["duration"], " verbunden"],
   "4c036a30f07c7caf": ["Zuletzt verbunden um ", ["time"]],
   "3590f38baae16865": "Noch nicht verbunden.",
+  "bee1dc08640d11db": "Mit GitHub angemeldet",
   "3d9febf0b185622d": "Client-Berechtigungen",
   "c01765f188188dcf": "Kopplungs-URL konnte nicht erstellt werden.",
   "78664316c3e044ca": "Kopplungs-URL konnte nicht erstellt werden",
@@ -16358,6 +16407,19 @@
   "d15bc134303f23f2": "Standard",
   "814f90c6276141ed": "Einrichten",
   "deac3ea8d60804a3": "Deaktivieren",
+  "dcd9794e30b9beef": "GitHub-Anmeldung erforderlich",
+  "5555a776e7a87fc0": [
+    [
+      "count",
+      "plural",
+      {
+        "=0": "Keine aktiven GitHub-Sitzungen",
+        "one": [["count"], " aktive GitHub-Sitzung"],
+        "other": [["count"], " aktive GitHub-Sitzungen"]
+      }
+    ]
+  ],
+  "f7b4fb54ff4ca9e4": "Erlaubte GitHub-Konten",
   "568aae4a722512f5": "Erteilte Berechtigungen",
   "95e792b0c8b0121a": "Erstelle einen neuen Link, den du von diesem Client aus teilen kannst.",
   "c70997735272aa6c": "Kopiere das Token und kopple von einem anderen Client über den erreichbaren Host dieses Backends.",
@@ -16378,6 +16440,15 @@
   "cbff27b770de81c2": "Einrichtung erforderlich",
   "1c5879d287821457": "Als Standard festlegen",
   "4082cde5252183e6": "Erreichbar unter",
+  "944ac5b020154adc": [
+    "Jedes Gerät meldet sich mit einem erlaubten GitHub-Konto an; Pairing-Links allein werden abgelehnt. Der Besitzer des Hosts ändert diese Liste mit ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "--github-allowed-users"
+    },
+    " und einem Neustart."
+  ],
   "61918b75e76d6335": "Ausgewogen",
   "60be730d7d5032dc": "Leistung",
   "1cf82eac83527dee": "Energiesparen",
@@ -23405,6 +23476,7 @@
   "080ef65b235039f8": "Ungültiges Kopplungstoken. Prüfe das Token und versuch es erneut.",
   "eeb1387135b7fac1": "Zeitüberschreitung beim Warten auf eine authentifizierte Sitzung nach dem Bootstrap.",
   "aee0d3fc14ca731a": "Gib ein Kopplungstoken ein, um fortzufahren.",
+  "410a2320e92f8bb5": "Zu viele GitHub-Anmeldungen warten auf diesem Server. Versuche es gleich noch einmal.",
   "819c3ca502415a0b": "Die lokale Umgebung ist deaktiviert.",
   "79183ccad52902e4": "Terminal-Eingabe",
   "44d5235a44eca3e1": "Terminal-Verlauf",

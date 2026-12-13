@@ -2737,6 +2737,7 @@
   "1264a8595d7f54c0": "L’horloge de cet appareil est décalée",
   "4b3c32488aeb6888": ["La session de cet appareil sur ", ["host"], " a expiré"],
   "4f999b756625e3c9": ["L’accès de cet appareil à ", ["host"], " a été révoqué"],
+  "588e7dacd0f80881": [["host"], " exige une connexion avec GitHub"],
   "2c0262f6931c8c4d": ["T3 Code sur ", ["host"], " n’a pas reçu la connexion de cet appareil"],
   "96b19540d3b0d48b": "T3 Connect a rejeté la preuve de connexion de cet appareil",
   "133b5b6c6db541b9": [
@@ -2821,6 +2822,11 @@
     " a été révoqué. Appairez-le à nouveau avec un nouveau lien d’appairage depuis ",
     ["host"],
     "."
+  ],
+  "3253605a3ef0cc57": [
+    "Ajoutez à nouveau ",
+    ["host"],
+    " avec seulement son adresse, puis connectez-vous avec un compte GitHub autorisé par son propriétaire."
   ],
   "2e7dc4607c528a79": "Réessayez. Si l’échec persiste, déconnectez-vous de T3 Connect puis reconnectez-vous.",
   "16c7db717f07a9cc": [
@@ -2917,10 +2923,13 @@
     "). Supprimez cette connexion et ajoutez-la à nouveau."
   ],
   "57b997ea239b01eb": "L’environnement n’a reçu aucun identifiant pour cette requête.",
+  "b553bbc8d7b535b3": "Cet environnement exige une connexion avec GitHub.",
   "4e35f20768655e8d": "La session de l’environnement a expiré.",
   "3db2fe8775c0c11c": "La session de l’environnement a été révoquée.",
   "6a7eefcdebd51956": "Les identifiants de l’environnement ne sont pas valides.",
   "0a923bdf389555ac": "Les identifiants de l’environnement n’accordent pas l’accès requis.",
+  "04d89edd3e98b8d0": "Trop de connexions GitHub sont en attente sur cet environnement. Réessayez dans un instant.",
+  "21f3316bb8fd885f": "Cet environnement n’utilise pas la connexion avec GitHub.",
   "b554ce38015db36b": "L’environnement a rejeté la demande d’authentification.",
   "db50d2b507e02eee": "Le point de terminaison de l’environnement est introuvable.",
   "4ae4eca99dafb0dc": "Cet appareil attend une approbation sur l’hôte.",
@@ -9609,6 +9618,33 @@
   "49e3cf16b3ac3e5f": "Accès",
   "9699d255b374e215": "Ce qu’il peut faire",
   "86f5769278f5fa4d": "Au-delà de la lecture seule, il peut démarrer, arrêter des fils et leur envoyer des messages, et aucun ne peut s’exécuter avec plus que le mode que vous choisissez.",
+  "9a201edcb9716cb0": "Échec de la connexion avec GitHub.",
+  "1dc8452b246572fb": "L'API du presse-papiers n'est pas disponible pour copier le code GitHub.",
+  "25a1f4a0fe30408f": "Impossible de copier le code GitHub dans le presse-papiers.",
+  "7e1af7e45a4afe12": "Copier le code",
+  "0cd65deb55aac586": ["Ouvrir ", ["address"]],
+  "9269e7c92dfe8d72": "Demande d’un code de connexion à GitHub…",
+  "15bcbf75f9302dd6": ["Connecté en tant que @", ["login"], ". Démarrage de votre session…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " n’est pas autorisé sur ce serveur. Connectez-vous avec un compte GitHub autorisé, ou demandez au propriétaire du serveur d’ajouter le vôtre."
+  ],
+  "23c591e117991f9c": "Le code a expiré avant la fin de la connexion. Obtenez un nouveau code pour réessayer.",
+  "269d940089a09390": "La connexion a été annulée sur GitHub.",
+  "f3884f4e29e50718": "Se connecter avec GitHub",
+  "ae2b1f3f1ac809ef": "Obtenir un nouveau code",
+  "cc38403ba8969e37": "Essayer un autre compte",
+  "54aa046892677e0e": "Réessayer",
+  "cb4a1ff1f284d61c": [
+    "Ouvrez ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " et saisissez ce code :"
+  ],
+  "abdc6bed545d8095": "En attente de GitHub…",
   "c23d250614736b26": "Ce lien ajoute un backend à ce navigateur. Ne continuez que si vous lui faites confiance.",
   "5d1c75098c21a509": "L’hôte du backend de ce lien d’appairage n’est pas valide.",
   "48b511289e51ad01": "Il manque l’hôte du backend ou le jeton dans ce lien d’appairage.",
@@ -9620,6 +9656,8 @@
   "8ac3744ac74d19db": "Cet environnement accepte les jetons d’appairage à usage unique. Les liens d’appairage peuvent ouvrir cette page directement, ou vous pouvez coller le jeton ici.",
   "7cb779231e4f820f": "Appairage avec cet environnement",
   "99858026f977832b": "Validation du lien d’appairage et préparation de votre session.",
+  "c9bced027668b13b": "Se connecter à cet environnement",
+  "590a18cc8016325c": "Ce serveur n'accepte que les comptes GitHub autorisés par son propriétaire. Connectez-vous avec GitHub pour continuer.",
   "fc03a0237e29235f": "Appairer avec cet environnement",
   "4135d4b702fde4fb": "Collez un jeton à usage unique ou un secret d’appairage",
   "e9e3ed9c04e0efe7": "Appairage...",
@@ -9627,6 +9665,7 @@
   "82a09ed05494de55": "Connexion à ce backend.",
   "286f560cf94d61be": [["environment"], " est enregistré dans ce navigateur."],
   "726870412367ce8a": "L’environnement est enregistré dans ce navigateur.",
+  "c7f61322466cd92c": "Ce backend n'accepte que les comptes GitHub autorisés par son propriétaire. Connectez-vous avec GitHub pour l'ajouter.",
   "e416bd50e982c826": [
     ["error"],
     " Si le backend a accepté ce jeton à usage unique, demandez un nouveau lien d’appairage avant de réessayer."
@@ -10367,7 +10406,6 @@
   "40feda290b02e463": ["Langage : ", ["language"]],
   "851e344cd1d660bb": "Désactiver le retour à la ligne",
   "7680872380257a67": "Retour à la ligne",
-  "7e1af7e45a4afe12": "Copier le code",
   "66b65f235fdd01aa": "Actions du bloc de code",
   "c68470373c7ae380": "Exécuter dans le terminal",
   "f8c4463601e2eb2e": "Détails",
@@ -11167,7 +11205,6 @@
   "99203222db28dd1c": "Cette copie est en lecture seule.",
   "be370e07948a1bd6": ["Ouvrir sur ", ["machine"]],
   "8b89c0dbe806dc05": ["Impossible de déplacer vers ", ["machine"]],
-  "54aa046892677e0e": "Réessayer",
   "ad21c43bec138cbf": ["Impossible de déplacer le fil vers ", ["machine"]],
   "eb1ec0903b8ed338": "Cette machine n’a aucune machine associée.",
   "36b67972144524cb": "Associez-en une dans les Paramètres",
@@ -12383,6 +12420,11 @@
   "66c2203e8ec53f5e": "Impossible d’ajouter le backend",
   "54012076139dd46f": "Échec de l’ajout du backend.",
   "aed00530c8bb0c82": ["Ajouter le backend à l’adresse ", ["origin"], " ?"],
+  "bf57a585dfe34e7c": "Connectez-vous avec GitHub pour ajouter ce backend",
+  "ae383a9b5c23f3b0": [
+    ["origin"],
+    " refuse les liens d'appairage seuls. Ouvrez Réglages, puis Environnements, choisissez Ajouter un environnement et saisissez uniquement son adresse pour vous connecter avec GitHub."
+  ],
   "f27e279e67a9c931": "Backend ajouté",
   "7a8dae29148e27a5": "L’environnement est enregistré et se reconnectera au démarrage de l’app.",
   "558601d482b1febd": "La fenêtre capturée est trop volumineuse pour être jointe.",
@@ -13494,7 +13536,6 @@
   "d884ad0270324bcf": "Impossible de convertir l’image en PNG.",
   "0bf62ec4a057e34d": "Connexion impossible",
   "32597d36fc24d5f2": "Réessayez ou passez cette étape pour l’instant.",
-  "f3884f4e29e50718": "Se connecter avec GitHub",
   "4ce0ed431793c08c": "Se connecter avec Google",
   "ac1c9d60f51adb0b": "Se connecter par e-mail",
   "02b46c0369b573ca": "Se connecter avec une clé d’accès",
@@ -16151,6 +16192,13 @@
   "b8202934a70c3f04": "Appairez un autre environnement à ce client.",
   "6376c778fad07067": "Saisissez un hôte de backend et un code d’appairage.",
   "b9ef8b708adba03c": "Utiliser la configuration SSH locale, l’agent et les tunnels pour le backend.",
+  "f0fd210760830742": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " n'accepte que les comptes GitHub autorisés par son propriétaire. Connectez-vous avec GitHub pour l'ajouter."
+  ],
   "e147ee6a5a38e6cd": "Hôte",
   "5e11277c0af743da": "Collez ici une URL d’appairage complète pour remplir automatiquement les deux champs.",
   "4573320c3e8ab4b7": "Cette machine est sur votre compte T3 Connect. Utilisez-la comme route de secours.",
@@ -16357,6 +16405,7 @@
   "dd89d1ad1667ec1e": ["Connecté depuis ", ["duration"]],
   "4c036a30f07c7caf": ["Dernière connexion à ", ["time"]],
   "3590f38baae16865": "Pas encore connecté.",
+  "bee1dc08640d11db": "Connecté avec GitHub",
   "3d9febf0b185622d": "Portées du client",
   "c01765f188188dcf": "Échec de la création de l’URL d’appairage.",
   "78664316c3e044ca": "Impossible de créer l’URL d’appairage",
@@ -16369,6 +16418,19 @@
   "d15bc134303f23f2": "Par défaut",
   "814f90c6276141ed": "Configurer",
   "deac3ea8d60804a3": "Désactiver",
+  "dcd9794e30b9beef": "Connexion GitHub obligatoire",
+  "5555a776e7a87fc0": [
+    [
+      "count",
+      "plural",
+      {
+        "=0": "Aucune session GitHub active",
+        "one": [["count"], " session GitHub active"],
+        "other": [["count"], " sessions GitHub actives"]
+      }
+    ]
+  ],
+  "f7b4fb54ff4ca9e4": "Comptes GitHub autorisés",
   "568aae4a722512f5": "Portées accordées",
   "95e792b0c8b0121a": "Créez un nouveau lien à partager depuis ce client.",
   "c70997735272aa6c": "Copiez le jeton et appairez-vous depuis un autre client avec l’hôte joignable de ce backend.",
@@ -16389,6 +16451,15 @@
   "cbff27b770de81c2": "Configuration requise",
   "1c5879d287821457": "Définir par défaut",
   "4082cde5252183e6": "Joignable à",
+  "944ac5b020154adc": [
+    "Chaque appareil se connecte avec un compte GitHub autorisé ; les liens d'appairage seuls sont refusés. Le propriétaire de l'hôte modifie cette liste avec ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "--github-allowed-users"
+    },
+    " et un redémarrage."
+  ],
   "61918b75e76d6335": "Équilibré",
   "60be730d7d5032dc": "Performance",
   "1cf82eac83527dee": "Économie de batterie",
@@ -23440,6 +23511,7 @@
   "080ef65b235039f8": "Jeton d’appairage non valide. Vérifiez le jeton et réessayez.",
   "eeb1387135b7fac1": "Délai dépassé en attendant la session authentifiée après l’amorçage.",
   "aee0d3fc14ca731a": "Saisissez un jeton d’appairage pour continuer.",
+  "410a2320e92f8bb5": "Trop de connexions GitHub sont en attente sur ce serveur. Réessayez dans un instant.",
   "819c3ca502415a0b": "L’environnement local est désactivé.",
   "79183ccad52902e4": "Saisie du terminal",
   "44d5235a44eca3e1": "Historique du terminal",

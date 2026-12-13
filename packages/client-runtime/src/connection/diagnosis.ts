@@ -118,6 +118,8 @@ function headline(
       return resolve(msg`This device's session on ${{ host }} expired`);
     case "session_revoked":
       return resolve(msg`This device's access to ${{ host }} was revoked`);
+    case "github_sign_in_required":
+      return resolve(msg`${{ host }} requires signing in with GitHub`);
     case "missing_credential":
       return resolve(msg`T3 Code on ${{ host }} did not receive this device's sign-in`);
     case "dpop_proof_rejected":
@@ -236,6 +238,12 @@ function steps(
           : resolve(
               msg`This device's access to ${{ host }} was revoked. Pair it again with a new pairing link from ${{ host }}.`,
             ),
+      ];
+    case "github_sign_in_required":
+      return [
+        resolve(
+          msg`Add ${{ host }} again with only its address, then sign in with a GitHub account its owner allowed.`,
+        ),
       ];
     case "missing_credential":
       return [
@@ -360,6 +368,7 @@ function helpSection(
     case "session_expired":
     case "session_revoked":
     case "missing_credential":
+    case "github_sign_in_required":
     case "dpop_proof_rejected":
     case "not_linked":
     case "tunnel_not_enabled":

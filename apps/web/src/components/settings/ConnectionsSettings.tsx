@@ -22,6 +22,7 @@ import {
   type DesktopServerExposureState,
   type DesktopWslState,
   EnvironmentId,
+  githubLoginFromAuthSubject,
   resolveEnvironmentMachineKind,
 } from "@t3tools/contracts";
 import { orderPinnedEnvironmentsFirst } from "@t3tools/client-runtime/state/presentation";
@@ -146,6 +147,7 @@ import {
 import {
   AdvertisedEndpointListRow,
   AuthorizedClientsHeaderAction,
+  GitHubSignInSettingsRow,
   NetworkAccessDescription,
   PairingClientsList,
 } from "./AuthorizedClientsSettings";
@@ -807,6 +809,10 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
   const connectDeviceRequests = desktopPairingLinks.filter(
     (pairingLink) => pairingLink.connectDeviceRequest !== undefined,
   );
+  const githubSignIn =
+    authAccessChanges.data?.type === "snapshot"
+      ? (authAccessChanges.data.payload.githubSignIn ?? null)
+      : null;
   // Older servers omit the list; they cannot hold devices for approval.
   const connectDevices =
     authAccessChanges.data?.type === "snapshot"
@@ -1448,6 +1454,17 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                 }
               />
             ) : null}
+            {githubSignIn !== null ? (
+              <GitHubSignInSettingsRow
+                allowedUsers={githubSignIn.allowedUsers}
+                signedInCount={
+                  desktopClientSessions.filter(
+                    (clientSession) =>
+                      githubLoginFromAuthSubject(clientSession.subject) !== undefined,
+                  ).length
+                }
+              />
+            ) : null}
             {isPrimaryAccess && accessEnvironment ? (
               <LocalEnvironmentMcpUrlRow entry={accessEnvironment.entry} />
             ) : null}
@@ -1504,6 +1521,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                   <AuthorizedClientsHeaderAction
                     environmentId={accessEnvironmentId}
                     delegatableScopes={currentSessionScopes ?? []}
+                    githubSignInRequired={githubSignIn !== null}
                     onPairingLinkCreated={handlePairingLinkCreated}
                     clientSessions={
                       canReadAccess &&

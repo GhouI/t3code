@@ -59,6 +59,13 @@ export interface ServerDerivedPaths {
   readonly secretsDir: string;
 }
 
+export interface GitHubSignInConfig {
+  /** The OAuth App's client ID; device flow needs no secret. */
+  readonly clientId: string;
+  /** Lowercased GitHub logins allowed to sign in. */
+  readonly allowedUsers: ReadonlyArray<string>;
+}
+
 export interface DeriveServerPathsOptions {
   readonly baseDirIsExplicit?: boolean;
 }
@@ -112,6 +119,8 @@ export class ServerConfig extends Context.Service<
     readonly logWebSocketEvents: boolean;
     readonly tailscaleServeEnabled: boolean;
     readonly tailscaleServePort: number;
+    /** Set when every client must sign in with an allowed GitHub account. */
+    readonly githubSignIn?: GitHubSignInConfig | undefined;
   }
 >()("t3/config/ServerConfig") {
   static readonly layerTest = (

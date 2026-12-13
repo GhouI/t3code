@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { hasRelayRoute } from "@t3tools/client-runtime/connection";
+import { hasRelayRoute, isGitHubSignInRequiredError } from "@t3tools/client-runtime/connection";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import * as Cause from "effect/Cause";
 import { msg } from "gt-i18n";
@@ -12,8 +12,13 @@ import { m as mNow, useMessages } from "../../i18n/messages.ts";
 import { t3Platform } from "../../platform/native.ts";
 import type { SettingsRoutes } from "../../routes.ts";
 import { cloudAccountAtom, cloudAccountLoadedAtom } from "../../state/cloud.ts";
-import { connectPairingUrl, environmentPresentations } from "../../state/environments.ts";
+import {
+  connectPairingUrl,
+  environmentPresentations,
+  requiresGitHubSignIn,
+} from "../../state/environments.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
+import { Button } from "../../ui/Button.tsx";
 import { GroupedRow, GroupedSection } from "../../ui/Grouped.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { NavigationBar } from "../../ui/NavigationBar.tsx";
@@ -23,7 +28,13 @@ import { ScrollPage } from "../../ui/ScrollPage.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { dismissKeyboard, showAlert } from "../../ui/uikit.ts";
 import { CloudEnvironmentRows } from "./EnvironmentRows.tsx";
-import { buildPairingUrl, extractPairingUrlFromQrPayload, parsePairingUrl } from "./pairing.ts";
+import { GitHubSignInPanel } from "./GitHubSignInPanel.tsx";
+import {
+  buildPairingUrl,
+  extractPairingUrlFromQrPayload,
+  pairingHostUrl,
+  parsePairingUrl,
+} from "./pairing.ts";
 import { openAccount } from "./T3ConnectProfilePage.tsx";
 
 const SCAN_CARD_HEIGHT = 250;
@@ -31,8 +42,7 @@ const SCAN_RETICLE_SIZE = 150;
 const SCAN_RETICLE_TOP = 36;
 const SCAN_RETICLE_RADIUS = 28;
 
-function firstError(cause: Cause.Cause<unknown>): string {
-  const error = Cause.squash(cause);
+function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
@@ -58,10 +68,12 @@ export function AddEnvironmentScreen() {
   const [fieldsKey, setFieldsKey] = useState(0);
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Set while the host asks for GitHub sign-in instead of a pairing code.
+  const [githubSignInHost, setGithubSignInHost] = useState<string | null>(null);
   const [cameraGranted, setCameraGranted] = useState(() => cameraPermission() === "granted");
   // A good scan parks the camera so it can't re-read the code over later edits.
   const [scanComplete, setScanComplete] = useState(false);
-  const connectDisabled = connecting || host.trim() === "";
+  const connectDisabled = connecting || githubSignInHost !== null || host.trim() === "";
 
   const fill = (next: { readonly host: string; readonly code: string }) => {
     setHost(next.host);
@@ -105,6 +117,7 @@ export function AddEnvironmentScreen() {
     if (scanComplete) return;
     try {
       fill(parsePairingUrl(extractPairingUrlFromQrPayload(data)));
+      setGithubSignInHost(null);
       setScanComplete(true);
       setError(null);
     } catch (scanError) {
@@ -118,23 +131,48 @@ export function AddEnvironmentScreen() {
     }
   };
 
+  const pair = async (pairingUrl: string) => {
+    const result = await runAtomCommand(appAtomRegistry, connectPairingUrl, pairingUrl);
+    if (result._tag === "Success" && mountedRef.current && navigation.isFocused()) {
+      navigation.goBack();
+    }
+    return result._tag === "Success" ? null : Cause.squash(result.cause);
+  };
+
+  const connect = async () => {
+    if (code.trim() === "") {
+      const target = pairingHostUrl(host);
+      const checked = await runAtomCommand(appAtomRegistry, requiresGitHubSignIn, {
+        host: target,
+      });
+      if (checked._tag === "Success" && checked.value) return target;
+    }
+    const pairingUrl = buildPairingUrl(host, code);
+    const failure = await pair(pairingUrl);
+    if (failure === null) return null;
+    if (isGitHubSignInRequiredError(failure)) {
+      return pairingHostUrl(parsePairingUrl(pairingUrl).host);
+    }
+    if (mountedRef.current) setError(errorText(failure));
+    return null;
+  };
+
   const submit = () => {
     if (connectDisabled) return;
     dismissKeyboard();
     setConnecting(true);
     setError(null);
-    void runAtomCommand(appAtomRegistry, connectPairingUrl, buildPairingUrl(host, code)).then(
-      (result) => {
-        if (!mountedRef.current) return;
-        setConnecting(false);
-        if (result._tag !== "Success") {
-          setError(firstError(result.cause));
-          return;
-        }
-        if (!navigation.isFocused()) return;
-        navigation.goBack();
-      },
-    );
+    void connect().then((githubHost) => {
+      if (!mountedRef.current) return;
+      setConnecting(false);
+      if (githubHost !== null) setGithubSignInHost(githubHost);
+    });
+  };
+
+  // The credential is a one-time pairing code, redeemed like one.
+  const redeemGitHubSignIn = async (target: string, credential: string) => {
+    const failure = await pair(buildPairingUrl(target, credential));
+    return failure === null ? null : errorText(failure);
   };
 
   const cameraActive = cameraGranted && !scanComplete;
@@ -214,57 +252,88 @@ export function AddEnvironmentScreen() {
           </View>
         </Pressable>
 
-        <View key="enter" layout={{ gap: 8 }}>
-          <Text
-            fontSize={14}
-            fontWeight="medium"
-            color={theme.secondary}
-            layout={{ paddingLeft: 16 }}
-          >
-            {m(msg("Or enter it"))}
-          </Text>
-          <View
-            layout={{ overflow: "hidden", borderWidth: 1 }}
-            style={{
-              background: theme.groupedCard,
-              borderColor: error === null ? theme.screenClear : theme.danger,
-              cornerRadius: 26,
-            }}
-          >
-            <PairingInputRow
-              key={`host:${fieldsKey}`}
-              label={m(msg("Address"))}
-              placeholder="192.168.1.100:3773"
-              defaultValue={host}
-              onChange={onHostChange}
+        {githubSignInHost !== null ? (
+          <View key="github" layout={{ gap: 12 }}>
+            <Text
+              fontSize={14}
+              lineHeight={20}
+              color={theme.secondary}
+              numberOfLines={0}
+              layout={{ paddingLeft: 16, paddingRight: 16 }}
+            >
+              {m(
+                msg`${{ host: githubSignInHost }} only lets in GitHub accounts its owner allowed. Sign in with GitHub to add it.`,
+              )}
+            </Text>
+            <GitHubSignInPanel
+              host={githubSignInHost}
+              redeem={(credential) => redeemGitHubSignIn(githubSignInHost, credential)}
             />
-            <View layout={{ height: 1, marginLeft: 16 }} style={{ background: theme.separator }} />
-            <PairingInputRow
-              key={`code:${fieldsKey}`}
-              label={m(msg({ context: "pairing code field" })`Code`)}
-              placeholder={m(msg("Pairing code"))}
-              defaultValue={code}
-              onChange={(value) => {
-                setCode(value);
-                setError(null);
-              }}
+            <Button
+              label={m(
+                msg({ context: "button, leaves GitHub sign-in for the pairing form" })`Back`,
+              )}
+              tone="text"
+              compact
+              onPress={() => setGithubSignInHost(null)}
             />
           </View>
-          <Text
-            fontSize={14}
-            lineHeight={20}
-            color={error === null ? theme.secondary : theme.danger}
-            numberOfLines={0}
-            layout={{ paddingLeft: 16, paddingRight: 16 }}
-          >
-            {error ??
-              m(
-                msg(
-                  "For machines on your local network or tailnet. The machine keeps its own provider credentials.",
-                ),
-              )}
-          </Text>
-        </View>
+        ) : (
+          <View key="enter" layout={{ gap: 8 }}>
+            <Text
+              fontSize={14}
+              fontWeight="medium"
+              color={theme.secondary}
+              layout={{ paddingLeft: 16 }}
+            >
+              {m(msg("Or enter it"))}
+            </Text>
+            <View
+              layout={{ overflow: "hidden", borderWidth: 1 }}
+              style={{
+                background: theme.groupedCard,
+                borderColor: error === null ? theme.screenClear : theme.danger,
+                cornerRadius: 26,
+              }}
+            >
+              <PairingInputRow
+                key={`host:${fieldsKey}`}
+                label={m(msg("Address"))}
+                placeholder="192.168.1.100:3773"
+                defaultValue={host}
+                onChange={onHostChange}
+              />
+              <View
+                layout={{ height: 1, marginLeft: 16 }}
+                style={{ background: theme.separator }}
+              />
+              <PairingInputRow
+                key={`code:${fieldsKey}`}
+                label={m(msg({ context: "pairing code field" })`Code`)}
+                placeholder={m(msg("Pairing code"))}
+                defaultValue={code}
+                onChange={(value) => {
+                  setCode(value);
+                  setError(null);
+                }}
+              />
+            </View>
+            <Text
+              fontSize={14}
+              lineHeight={20}
+              color={error === null ? theme.secondary : theme.danger}
+              numberOfLines={0}
+              layout={{ paddingLeft: 16, paddingRight: 16 }}
+            >
+              {error ??
+                m(
+                  msg(
+                    "For machines on your local network or tailnet. The machine keeps its own provider credentials.",
+                  ),
+                )}
+            </Text>
+          </View>
+        )}
 
         <T3ConnectSection key="connect" />
       </ScrollPage>

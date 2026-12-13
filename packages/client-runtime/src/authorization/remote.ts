@@ -171,6 +171,33 @@ export const bootstrapRemoteBearerSession = Effect.fn(
   );
 });
 
+export const startRemoteGitHubSignIn = Effect.fn(
+  "clientRuntime.authorization.startRemoteGitHubSignIn",
+)(function* (input: { readonly httpBaseUrl: string; readonly timeoutMs?: number }) {
+  const client = yield* makeEnvironmentHttpApiGroupClient(input.httpBaseUrl, "auth");
+  return yield* executeEnvironmentHttpRequest(
+    environmentEndpointUrl(input.httpBaseUrl, "/api/auth/github/start"),
+    // The server asks GitHub before it answers.
+    input.timeoutMs ?? 20_000,
+    client.githubSignInStart({}),
+  );
+});
+
+export const pollRemoteGitHubSignIn = Effect.fn(
+  "clientRuntime.authorization.pollRemoteGitHubSignIn",
+)(function* (input: {
+  readonly httpBaseUrl: string;
+  readonly flowId: string;
+  readonly timeoutMs?: number;
+}) {
+  const client = yield* makeEnvironmentHttpApiGroupClient(input.httpBaseUrl, "auth");
+  return yield* executeEnvironmentHttpRequest(
+    environmentEndpointUrl(input.httpBaseUrl, "/api/auth/github/poll"),
+    input.timeoutMs ?? 20_000,
+    client.githubSignInPoll({ payload: { flowId: input.flowId } }),
+  );
+});
+
 export const fetchRemoteSessionState = Effect.fn(
   "clientRuntime.authorization.fetchRemoteSessionState",
 )(function* (input: {

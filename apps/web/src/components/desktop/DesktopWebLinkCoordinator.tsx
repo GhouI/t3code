@@ -20,6 +20,7 @@ import { openFileInPreview, openUrlInPreview } from "../../browser/openFileInPre
 import { isPreviewAvailableFor } from "../../browser/previewRuntime";
 import { requestConfirmDialog } from "../../confirmDialog";
 import { connectPairing } from "../../connection/onboarding";
+import { isGitHubSignInRequiredError } from "@t3tools/client-runtime/connection";
 import { isLocalEnvironmentDisabled } from "../../localEnvironment";
 import { useComposerDraftStore } from "../../composerDraftStore";
 import { useNewThreadHandler } from "../../hooks/useHandleNewThread";
@@ -140,7 +141,19 @@ export function DesktopWebLinkCoordinator() {
     if (!confirmed) return;
     const result = await connectPairingEnvironment({ pairingUrl });
     if (result._tag === "Failure") {
-      if (!isAtomCommandInterrupted(result)) reportPairingFailure(squashAtomCommandFailure(result));
+      if (isAtomCommandInterrupted(result)) return;
+      const error = squashAtomCommandFailure(result);
+      if (isGitHubSignInRequiredError(error)) {
+        toastManager.add(
+          stackedThreadToast({
+            type: "error",
+            title: gt`Sign in with GitHub to add this backend`,
+            description: gt`${{ origin }} refuses pairing links alone. Open Settings, then Environments, choose Add environment and enter only its address to sign in with GitHub.`,
+          }),
+        );
+        return;
+      }
+      reportPairingFailure(error);
       return;
     }
     pairedUrlsRef.current.add(pairingUrl);

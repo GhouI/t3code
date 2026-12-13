@@ -13967,7 +13967,14 @@
     " % använt vid det här laget"
   ],
   "7a101aceb8045610": [
-    ["count", "plural", { "one": [["count"], " körs"], "other": [["count"], " körs"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " körs"],
+        "other": [["count"], " körs"]
+      }
+    ]
   ],
   "ed38905fcb789a13": ["Din session på ", ["targetName"], " kan inte skapa parkopplingskoder."],
   "1ea17acfdb86b419": "Använd en parkopplingskod i stället",
@@ -14002,5 +14009,45 @@
     ")"
   ],
   "c868b348e6b2f4b0": "Ta bort från kön",
-  "a8edc9a3b31cf829": "Ta bort från kön?"
+  "a8edc9a3b31cf829": "Ta bort från kön?",
+  "dfa812f3c3e4b42a": [
+    ["host"],
+    " släpper bara in GitHub-konton som ägaren har godkänt. Logga in med GitHub för att lägga till den."
+  ],
+  "b0327e50d5be67c3": "Bakåt",
+  "9a201edcb9716cb0": "Inloggningen med GitHub misslyckades.",
+  "89006f44aa04826b": ["Öppna ", ["address"], " och ange den här koden:"],
+  "0cd65deb55aac586": ["Öppna ", ["address"]],
+  "6448b51d12984f94": "Väntar på GitHub…",
+  "9269e7c92dfe8d72": "Ber GitHub om en inloggningskod…",
+  "15bcbf75f9302dd6": ["Inloggad som @", ["login"], ". Startar din session…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " är inte tillåtet på den här servern. Logga in med ett tillåtet GitHub-konto, eller be serverns ägare att lägga till ditt."
+  ],
+  "23c591e117991f9c": "Koden gick ut innan inloggningen blev klar. Hämta en ny kod för att försöka igen.",
+  "269d940089a09390": "Inloggningen avbröts på GitHub.",
+  "f3884f4e29e50718": "Logga in med GitHub",
+  "ae2b1f3f1ac809ef": "Hämta en ny kod",
+  "cc38403ba8969e37": "Prova ett annat konto",
+  "b553bbc8d7b535b3": "Den här miljön kräver inloggning med GitHub.",
+  "04d89edd3e98b8d0": "För många GitHub-inloggningar väntar på den här miljön. Försök igen om en stund.",
+  "21f3316bb8fd885f": "Den här miljön använder inte inloggning med GitHub.",
+  "97202f4fe51dff75": ["GitHub-kod ", ["code"]],
+  "cb4a1ff1f284d61c": [
+    "Öppna ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " och ange den här koden:"
+  ],
+  "abdc6bed545d8095": "Väntar på GitHub…",
+  "588e7dacd0f80881": [["host"], " kräver inloggning med GitHub"],
+  "3253605a3ef0cc57": [
+    "Lägg till ",
+    ["host"],
+    " igen med bara adressen och logga sedan in med ett GitHub-konto som ägaren har tillåtit."
+  ]
 }

@@ -2692,6 +2692,7 @@
   "1264a8595d7f54c0": "This device's clock is off",
   "4b3c32488aeb6888": ["This device's session on ", ["host"], " expired"],
   "4f999b756625e3c9": ["This device's access to ", ["host"], " was revoked"],
+  "588e7dacd0f80881": [["host"], " requires signing in with GitHub"],
   "2c0262f6931c8c4d": ["T3 Code on ", ["host"], " did not receive this device's sign-in"],
   "96b19540d3b0d48b": "T3 Connect rejected this device's sign-in proof",
   "133b5b6c6db541b9": ["T3 Code on ", ["host"], " rejected this device's sign-in proof"],
@@ -2766,6 +2767,11 @@
     " was revoked. Pair it again with a new pairing link from ",
     ["host"],
     "."
+  ],
+  "3253605a3ef0cc57": [
+    "Add ",
+    ["host"],
+    " again with only its address, then sign in with a GitHub account its owner allowed."
   ],
   "2e7dc4607c528a79": "Retry. If it keeps failing, sign out of T3 Connect and sign in again.",
   "16c7db717f07a9cc": [
@@ -2858,10 +2864,13 @@
     "). Remove this connection and add it again."
   ],
   "57b997ea239b01eb": "The environment did not receive credentials for this request.",
+  "b553bbc8d7b535b3": "This environment requires signing in with GitHub.",
   "4e35f20768655e8d": "The environment session has expired.",
   "3db2fe8775c0c11c": "The environment session was revoked.",
   "6a7eefcdebd51956": "The environment credential is invalid.",
   "0a923bdf389555ac": "The environment credential does not grant the required access.",
+  "04d89edd3e98b8d0": "Too many GitHub sign-ins are waiting on this environment. Try again shortly.",
+  "21f3316bb8fd885f": "This environment does not use GitHub sign-in.",
   "b554ce38015db36b": "The environment rejected the authentication request.",
   "db50d2b507e02eee": "The environment endpoint could not be found.",
   "4ae4eca99dafb0dc": "This device is waiting for approval on the host.",
@@ -9401,6 +9410,33 @@
   "49e3cf16b3ac3e5f": "Access",
   "9699d255b374e215": "What it may do",
   "86f5769278f5fa4d": "Beyond read only, it can start, message and stop threads, and none of them can run with more than the mode you pick.",
+  "9a201edcb9716cb0": "GitHub sign-in failed.",
+  "1dc8452b246572fb": "Clipboard API is unavailable while copying the GitHub code.",
+  "25a1f4a0fe30408f": "Failed to copy the GitHub code to the clipboard.",
+  "7e1af7e45a4afe12": "Copy code",
+  "0cd65deb55aac586": ["Open ", ["address"]],
+  "9269e7c92dfe8d72": "Asking GitHub for a sign-in code…",
+  "15bcbf75f9302dd6": ["Signed in as @", ["login"], ". Starting your session…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " isn't allowed on this server. Sign in with an allowed GitHub account, or ask the server's owner to add yours."
+  ],
+  "23c591e117991f9c": "The code expired before sign-in finished. Get a new code to try again.",
+  "269d940089a09390": "Sign-in was cancelled on GitHub.",
+  "f3884f4e29e50718": "Sign in with GitHub",
+  "ae2b1f3f1ac809ef": "Get a new code",
+  "cc38403ba8969e37": "Try another account",
+  "54aa046892677e0e": "Try again",
+  "cb4a1ff1f284d61c": [
+    "Open ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " and enter this code:"
+  ],
+  "abdc6bed545d8095": "Waiting for GitHub…",
   "c23d250614736b26": "This link adds a backend to this browser. Continue only if you trust it.",
   "5d1c75098c21a509": "This pairing link has an invalid backend host.",
   "48b511289e51ad01": "This pairing link is missing its backend host or token.",
@@ -9412,6 +9448,8 @@
   "8ac3744ac74d19db": "This environment accepts one-time pairing tokens. Pairing links can open this page directly, or you can paste the token here.",
   "7cb779231e4f820f": "Pairing with this environment",
   "99858026f977832b": "Validating the pairing link and preparing your session.",
+  "c9bced027668b13b": "Sign in to this environment",
+  "590a18cc8016325c": "This server only lets in GitHub accounts its owner allowed. Sign in with GitHub to continue.",
   "fc03a0237e29235f": "Pair with this environment",
   "4135d4b702fde4fb": "Paste a one-time token or pairing secret",
   "e9e3ed9c04e0efe7": "Pairing...",
@@ -9419,6 +9457,7 @@
   "82a09ed05494de55": "Connecting to this backend.",
   "286f560cf94d61be": [["environment"], " is saved in this browser."],
   "726870412367ce8a": "The environment is saved in this browser.",
+  "c7f61322466cd92c": "This backend only lets in GitHub accounts its owner allowed. Sign in with GitHub to add it.",
   "e416bd50e982c826": [
     ["error"],
     " If the backend accepted this one-time token, request a new pairing link before retrying."
@@ -10139,7 +10178,6 @@
   "40feda290b02e463": ["Language: ", ["language"]],
   "851e344cd1d660bb": "Disable line wrap",
   "7680872380257a67": "Wrap lines",
-  "7e1af7e45a4afe12": "Copy code",
   "66b65f235fdd01aa": "Code block actions",
   "c68470373c7ae380": "Run in terminal",
   "f8c4463601e2eb2e": "Details",
@@ -10930,7 +10968,6 @@
   "99203222db28dd1c": "This copy is read-only.",
   "be370e07948a1bd6": ["Open on ", ["machine"]],
   "8b89c0dbe806dc05": ["Could not move to ", ["machine"]],
-  "54aa046892677e0e": "Try again",
   "ad21c43bec138cbf": ["Could not move the thread to ", ["machine"]],
   "eb1ec0903b8ed338": "This machine has no linked machines.",
   "36b67972144524cb": "Link one in Settings",
@@ -12115,6 +12152,11 @@
   "66c2203e8ec53f5e": "Could not add backend",
   "54012076139dd46f": "Failed to add backend.",
   "aed00530c8bb0c82": ["Add the backend at ", ["origin"], "?"],
+  "bf57a585dfe34e7c": "Sign in with GitHub to add this backend",
+  "ae383a9b5c23f3b0": [
+    ["origin"],
+    " refuses pairing links alone. Open Settings, then Environments, choose Add environment and enter only its address to sign in with GitHub."
+  ],
   "f27e279e67a9c931": "Backend added",
   "7a8dae29148e27a5": "The environment is saved and will reconnect on app startup.",
   "558601d482b1febd": "The captured window is too large to attach.",
@@ -13208,7 +13250,6 @@
   "d884ad0270324bcf": "The image could not be converted to PNG.",
   "0bf62ec4a057e34d": "Could not sign in",
   "32597d36fc24d5f2": "Try again, or skip for now.",
-  "f3884f4e29e50718": "Sign in with GitHub",
   "4ce0ed431793c08c": "Sign in with Google",
   "ac1c9d60f51adb0b": "Sign in with email",
   "02b46c0369b573ca": "Sign in with a passkey",
@@ -15882,6 +15923,13 @@
   "b8202934a70c3f04": "Pair another environment to this client.",
   "6376c778fad07067": "Enter a backend host and pairing code.",
   "b9ef8b708adba03c": "Use local SSH config, agent, and tunnels for the backend.",
+  "f0fd210760830742": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " only lets in GitHub accounts its owner allowed. Sign in with GitHub to add it."
+  ],
   "e147ee6a5a38e6cd": "Host",
   "5e11277c0af743da": "Paste a full pairing URL here to fill both fields automatically.",
   "4573320c3e8ab4b7": "This machine is on your T3 Connect account. Use it as a fallback route.",
@@ -16088,6 +16136,7 @@
   "dd89d1ad1667ec1e": ["Connected for ", ["duration"]],
   "4c036a30f07c7caf": ["Last connected at ", ["time"]],
   "3590f38baae16865": "Not connected yet.",
+  "bee1dc08640d11db": "Signed in with GitHub",
   "3d9febf0b185622d": "Client scopes",
   "c01765f188188dcf": "Failed to create pairing URL.",
   "78664316c3e044ca": "Could not create pairing URL",
@@ -16100,6 +16149,19 @@
   "d15bc134303f23f2": "Default",
   "814f90c6276141ed": "Setup",
   "deac3ea8d60804a3": "Disable",
+  "dcd9794e30b9beef": "GitHub sign-in required",
+  "5555a776e7a87fc0": [
+    [
+      "count",
+      "plural",
+      {
+        "=0": "No active GitHub sessions",
+        "one": [["count"], " active GitHub session"],
+        "other": [["count"], " active GitHub sessions"]
+      }
+    ]
+  ],
+  "f7b4fb54ff4ca9e4": "Allowed GitHub accounts",
   "568aae4a722512f5": "Granted scopes",
   "95e792b0c8b0121a": "Create a new link to share from this client.",
   "c70997735272aa6c": "Copy the token and pair from another client using this backend's reachable host.",
@@ -16120,6 +16182,15 @@
   "cbff27b770de81c2": "Setup required",
   "1c5879d287821457": "Set as default",
   "4082cde5252183e6": "Reachable at",
+  "944ac5b020154adc": [
+    "Every device signs in with an allowed GitHub account; pairing links alone are refused. The host owner changes this list with ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "--github-allowed-users"
+    },
+    " and a restart."
+  ],
   "61918b75e76d6335": "Balanced",
   "60be730d7d5032dc": "Performance",
   "1cf82eac83527dee": "Battery saver",
@@ -23034,6 +23105,7 @@
   "080ef65b235039f8": "Invalid pairing token. Check the token and try again.",
   "eeb1387135b7fac1": "Timed out waiting for authenticated session after bootstrap.",
   "aee0d3fc14ca731a": "Enter a pairing token to continue.",
+  "410a2320e92f8bb5": "Too many GitHub sign-ins are waiting on this server. Try again shortly.",
   "819c3ca502415a0b": "The local environment is disabled.",
   "79183ccad52902e4": "Terminal input",
   "44d5235a44eca3e1": "Terminal scrollback",
