@@ -1004,17 +1004,18 @@ export const make = Effect.gen(function* () {
 
   const getSessionState: EnvironmentAuth["Service"]["getSessionState"] = (request) =>
     authenticateRequest(request).pipe(
-      Effect.map(
-        (session) =>
-          ({
-            authenticated: true,
-            auth: descriptor,
-            ...authScopeResponse(session.scopes),
-            sessionMethod: session.method,
-            sessionId: session.sessionId,
-            ...(session.expiresAt ? { expiresAt: DateTime.toUtc(session.expiresAt) } : {}),
-          }) satisfies AuthSessionState,
-      ),
+      Effect.map((session) => {
+        const githubLogin = githubLoginFromAuthSubject(session.subject);
+        return {
+          authenticated: true,
+          auth: descriptor,
+          ...authScopeResponse(session.scopes),
+          sessionMethod: session.method,
+          sessionId: session.sessionId,
+          ...(session.expiresAt ? { expiresAt: DateTime.toUtc(session.expiresAt) } : {}),
+          ...(githubLogin ? { githubLogin } : {}),
+        } satisfies AuthSessionState;
+      }),
       Effect.catchIf(isServerAuthCredentialError, () =>
         Effect.succeed({
           authenticated: false,

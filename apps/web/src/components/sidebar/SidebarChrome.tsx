@@ -8,7 +8,15 @@ import {
 } from "lucide-react";
 import { CAPY_FOOTER_PAGES, CAPY_PAGE_INFO, useCapyPageLabel } from "../../capy/capyPages";
 import type { CapyPage } from "../../capy/windowTabsStore";
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import {
+  Menu,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuPopup,
+  MenuSeparator,
+  MenuTrigger,
+} from "../ui/menu";
 import { useGT } from "gt-react";
 import { memo } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
@@ -24,7 +32,13 @@ import {
 } from "../../navigationHistory";
 import { primaryServerKeybindingsAtom } from "../../state/server";
 import { cn } from "../../lib/utils";
-import { useIssuesSupported, usePullRequestsSupported } from "../../state/environments";
+import {
+  useIssuesSupported,
+  usePrimaryEnvironmentId,
+  usePullRequestsSupported,
+} from "../../state/environments";
+import { useEnvironmentGitHubLogin } from "../../state/session";
+import { GitHubAvatar } from "../GitHubAvatar";
 import { T3Wordmark } from "../T3Wordmark";
 import {
   resolveEnvironmentIdentificationPillLabel,
@@ -208,6 +222,14 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   );
 }
 
+function AccountIcon() {
+  return (
+    <span className="flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
+      <UserRoundIcon className="size-3.5" />
+    </span>
+  );
+}
+
 const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const navigate = useNavigate();
   const gt = useGT();
@@ -217,6 +239,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const issuesSupported = useIssuesSupported();
   const [hiddenEntries] = useHiddenNavigationEntries();
   const pageLabel = useCapyPageLabel();
+  const githubLogin = useEnvironmentGitHubLogin(usePrimaryEnvironmentId());
   const closeMobileSidebar = () => {
     if (isMobile) setOpenMobile(false);
   };
@@ -247,16 +270,39 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
             render={
               <button
                 type="button"
-                aria-label={gt`Account and settings`}
-                className="flex size-7 items-center justify-center rounded-md hover:bg-sidebar-row-hover"
+                aria-label={
+                  githubLogin === null
+                    ? gt`Account and settings`
+                    : gt`Account and settings for @${{ login: githubLogin }}`
+                }
+                className="flex size-7 items-center justify-center rounded-md outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
               />
             }
           >
-            <span className="flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <UserRoundIcon className="size-3.5" />
-            </span>
+            {githubLogin === null ? (
+              <AccountIcon />
+            ) : (
+              <GitHubAvatar login={githubLogin} className="size-6" fallback={<AccountIcon />} />
+            )}
           </MenuTrigger>
           <MenuPopup align="start" side="top">
+            {githubLogin === null ? null : (
+              <>
+                <MenuGroup>
+                  <MenuGroupLabel>
+                    <span className="flex items-center gap-2">
+                      <GitHubAvatar
+                        login={githubLogin}
+                        className="size-4"
+                        fallback={<UserRoundIcon className="size-4 shrink-0" />}
+                      />
+                      <span className="truncate">{gt`Signed in as @${{ login: githubLogin }}`}</span>
+                    </span>
+                  </MenuGroupLabel>
+                </MenuGroup>
+                <MenuSeparator />
+              </>
+            )}
             <MenuItem onClick={() => go("settings")}>
               <SettingsIcon />
               {gt`Settings`}

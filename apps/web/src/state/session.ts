@@ -62,6 +62,16 @@ export function useEnvironmentSessionId(environmentId: EnvironmentId | null): st
   );
 }
 
+/** The GitHub login this client signed in to the environment with, if it used GitHub sign-in. */
+export function useEnvironmentGitHubLogin(environmentId: EnvironmentId | null): string | null {
+  return useAtomValue(
+    environmentId === null
+      ? EMPTY_SESSION_STATE_ATOM
+      : environmentSession.sessionStateAtom(environmentId),
+    (result) => AsyncResult.getOrElse(result, () => null)?.githubLogin ?? null,
+  );
+}
+
 export function sessionHasScope(
   result: AsyncResult.AsyncResult<AuthSessionState, unknown>,
   scope: AuthEnvironmentScope,
