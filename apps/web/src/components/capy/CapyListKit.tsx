@@ -12,7 +12,7 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
  * buttons, the chip row with its Clear, skeleton rows, empty states and dense 44px rows.
  */
 
-export const CAPY_ICON_BUTTON_CLASS =
+const CAPY_ICON_BUTTON_CLASS =
   "relative flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-hidden hover:bg-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 data-popup-open:bg-accent data-popup-open:text-foreground";
 
 /** A dense list row: indented under its group header, 44px tall, 13px text. */

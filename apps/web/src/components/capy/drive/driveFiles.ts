@@ -27,7 +27,7 @@ const CODE_EXTENSIONS = new Set([
   "html",
 ]);
 
-export const fileExtension = (path: string) => {
+const fileExtension = (path: string) => {
   const name = path.split("/").at(-1) ?? path;
   const dot = name.lastIndexOf(".");
   return dot <= 0 ? "" : name.slice(dot + 1).toLowerCase();

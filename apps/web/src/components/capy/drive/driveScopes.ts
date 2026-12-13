@@ -23,8 +23,8 @@ export interface DriveScopeRow {
 export const PERSONAL_DRIVE_SCOPE = "personal";
 
 const safeScopePart = (id: string) => id.replaceAll(/[^A-Za-z0-9_.-]/g, "_");
-export const projectDriveScope = (projectId: string) => `project-${safeScopePart(projectId)}`;
-export const captainDriveScope = (threadId: string) => `captain-${safeScopePart(threadId)}`;
+const projectDriveScope = (projectId: string) => `project-${safeScopePart(projectId)}`;
+const captainDriveScope = (threadId: string) => `captain-${safeScopePart(threadId)}`;
 
 /** Joins the scopes that exist on disk with the ones threads here can write to. */
 export function useDriveScopes(environmentId: EnvironmentId | null) {

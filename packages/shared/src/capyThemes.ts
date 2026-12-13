@@ -35,7 +35,7 @@ function toHex([r, g, b]: Rgb): string {
 }
 
 /** Mix `to` into `from` by `amount` (0 keeps `from`, 1 gives `to`). */
-export function mixHex(from: string, to: string, amount: number): string {
+function mixHex(from: string, to: string, amount: number): string {
   const a = parseHex(from);
   const b = parseHex(to);
   return toHex([
@@ -82,7 +82,7 @@ const LIGHT_FIXED = {
   warningForeground: "#a87f09",
 } as const;
 
-export function capyDarkColors(seed: CapySeed): ThemeColors {
+function capyDarkColors(seed: CapySeed): ThemeColors {
   const { bg, fg, primary, primaryText } = seed;
   const panel = seed.panel ?? mixHex(bg, "#ffffff", 0.035);
   const card = seed.card ?? mixHex(bg, "#ffffff", 0.065);
@@ -150,7 +150,7 @@ export function capyDarkColors(seed: CapySeed): ThemeColors {
   };
 }
 
-export function capyLightColors(seed: CapySeed): ThemeColors {
+function capyLightColors(seed: CapySeed): ThemeColors {
   const { bg, fg, primary, primaryText } = seed;
   const panel = seed.panel ?? mixHex(bg, "#ffffff", 0.65);
   const card = seed.card ?? mixHex(bg, "#ffffff", 0.95);
@@ -219,7 +219,7 @@ export function capyLightColors(seed: CapySeed): ThemeColors {
 }
 
 /** Capy's default palette (neutral zinc with a blue accent). */
-export const CAPY_DARK_SEED: CapySeed = {
+const CAPY_DARK_SEED: CapySeed = {
   bg: "#09090a",
   panel: "#121213",
   card: "#1a1a1b",
@@ -233,7 +233,7 @@ export const CAPY_DARK_SEED: CapySeed = {
   link: "#7699fb",
 };
 
-export const CAPY_LIGHT_SEED: CapySeed = {
+const CAPY_LIGHT_SEED: CapySeed = {
   bg: "#f2f2f4",
   panel: "#fafafb",
   card: "#ffffff",
@@ -390,7 +390,7 @@ const CAPY_PRESET_SPECS: ReadonlyArray<CapyPresetSpec> = [
   },
 ];
 
-export const CAPY_THEME_COLLECTION = { id: "capy", label: "Capy" } as const;
+const CAPY_THEME_COLLECTION = { id: "capy", label: "Capy" } as const;
 
 export const CAPY_PRESET_THEMES: ReadonlyArray<ThemeDefinition> = CAPY_PRESET_SPECS.map(
   (spec): ThemeDefinition => ({

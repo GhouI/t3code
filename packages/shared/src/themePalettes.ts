@@ -27,7 +27,10 @@ export const BUILT_IN_THEME_IDS = [
 
 export const MOBILE_DEFAULT_THEME_ID = "t3-code";
 
-export const MOBILE_THEME_IDS = [MOBILE_DEFAULT_THEME_ID, ...BUILT_IN_THEME_IDS] as const;
+/** Built-ins the mobile apps register stylesheets for; the Capy presets are web and desktop only. */
+export const MOBILE_BUILT_IN_THEME_IDS = ["t3-chat", "grove", "ocean", "ember", "iris"] as const;
+
+export const MOBILE_THEME_IDS = [MOBILE_DEFAULT_THEME_ID, ...MOBILE_BUILT_IN_THEME_IDS] as const;
 
 /** Reserve appearance keywords, built-ins, and legacy aliases so custom themes cannot capture stored preferences. */
 export const RESERVED_THEME_IDS: ReadonlySet<string> = new Set([
@@ -818,6 +821,14 @@ export const IRIS_THEME: ThemeDefinition = {
   },
   sidebarArtwork: true,
 };
+
+export const MOBILE_BUILT_IN_THEMES: ReadonlyArray<ThemeDefinition> = [
+  T3_CHAT_THEME,
+  GROVE_THEME,
+  OCEAN_THEME,
+  EMBER_THEME,
+  IRIS_THEME,
+];
 
 export const BUILT_IN_THEMES: ReadonlyArray<ThemeDefinition> = [
   T3_CHAT_THEME,

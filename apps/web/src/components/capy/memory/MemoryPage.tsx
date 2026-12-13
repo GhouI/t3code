@@ -32,7 +32,7 @@ const memoryListInput = (scope: string) => ({
   includeText: true,
 });
 
-export const MEMORY_COLUMNS: CSSProperties = {
+const MEMORY_COLUMNS: CSSProperties = {
   gridTemplateColumns: "minmax(0,1.2fr) minmax(0,1.6fr) minmax(5.5rem,auto)",
 };
 

@@ -34,13 +34,7 @@ import * as Schema from "effect/Schema";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { CaptainAvatar } from "./CaptainAvatar";
 
-export function CapySectionHeader({
-  title,
-  children,
-}: {
-  title: string;
-  children?: React.ReactNode;
-}) {
+function CapySectionHeader({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <div className="flex h-8 shrink-0 items-center gap-1 pb-1" data-capy-section-header="">
       <span className="min-w-0 flex-1 truncate px-2 text-ui font-medium text-sidebar-foreground select-none">
@@ -51,7 +45,7 @@ export function CapySectionHeader({
   );
 }
 
-export function CapySectionIconButton({
+function CapySectionIconButton({
   label,
   onClick,
   children,
