@@ -30,6 +30,24 @@ export class PairingQrPayloadEmptyError extends Schema.TaggedError<PairingQrPayl
   }
 }
 
+function hostUrl(host: string): URL {
+  return new URL(host.includes("://") ? host : `${isIpLiteral(host) ? "http" : "https"}://${host}`);
+}
+
+/** The typed address as a URL, with the scheme a pairing link to it would use. */
+export function pairingHostUrl(host: string): string {
+  const h = host.trim();
+  try {
+    const url = hostUrl(h);
+    url.pathname = "/";
+    url.search = "";
+    url.hash = "";
+    return url.toString().replace(/\/$/, "");
+  } catch {
+    return h;
+  }
+}
+
 export function buildPairingUrl(host: string, code: string): string {
   const h = host.trim();
   const c = code.trim();
@@ -37,7 +55,7 @@ export function buildPairingUrl(host: string, code: string): string {
   if (!c) return h;
 
   try {
-    const url = new URL(h.includes("://") ? h : `${isIpLiteral(h) ? "http" : "https"}://${h}`);
+    const url = hostUrl(h);
     // The code goes to the address shown, so a query cannot name another destination.
     url.search = "";
     url.hash = new URLSearchParams([["token", c]]).toString();

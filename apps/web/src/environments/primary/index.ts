@@ -1,5 +1,7 @@
 export {
   peekPairingTokenFromUrl,
+  pollPrimaryGitHubSignIn,
+  startPrimaryGitHubSignIn,
   PrimaryEnvironmentPairingCredentialRejectedError,
   PrimaryEnvironmentRequestError,
   resolveInitialServerAuthGateState,

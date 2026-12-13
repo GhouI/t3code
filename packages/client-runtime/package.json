@@ -184,6 +184,10 @@
       "types": "./src/authorization/index.ts",
       "default": "./src/authorization/index.ts"
     },
+    "./github-sign-in": {
+      "types": "./src/githubSignIn.ts",
+      "default": "./src/githubSignIn.ts"
+    },
     "./connect-device-notices": {
       "types": "./src/connectDeviceNotices.ts",
       "default": "./src/connectDeviceNotices.ts"

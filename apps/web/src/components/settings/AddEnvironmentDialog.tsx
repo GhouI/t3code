@@ -10,6 +10,7 @@ import {
   type DesktopSshEnvironmentTarget,
 } from "@t3tools/contracts";
 import {
+  isGitHubSignInRequiredError,
   RelayConnectionRegistration,
   RelayConnectionTarget,
 } from "@t3tools/client-runtime/connection";
@@ -48,7 +49,10 @@ import { environmentCatalog } from "~/connection/catalog";
 import {
   connectPairing as connectPairingAtom,
   connectSshEnvironment as connectSshEnvironmentAtom,
+  requiresGitHubSignIn as requiresGitHubSignInAtom,
 } from "~/connection/onboarding";
+import { GitHubSignInPanel } from "../auth/GitHubSignInPanel";
+import { useRemoteGitHubSignIn } from "../auth/useRemoteGitHubSignIn";
 import { useEnvironmentQuery } from "~/state/query";
 import { desktopSshHostsStateAtom, filterDiscoveredSshHosts } from "~/state/desktopSshHosts";
 import { type EnvironmentPresentation, useRelayEnvironmentDiscovery } from "~/state/environments";
@@ -131,6 +135,10 @@ export function AddEnvironmentDialog({
   const [sshHostSuggestionsOpen, setSshHostSuggestionsOpen] = useState(false);
   const highlightedSshHostRef = useRef<DesktopDiscoveredSshHost | undefined>(undefined);
   const [isAddingSavedBackend, setIsAddingSavedBackend] = useState(false);
+  // Set while the host asks for GitHub sign-in instead of a pairing code.
+  const [githubSignInHost, setGithubSignInHost] = useState<string | null>(null);
+  const checkGitHubSignIn = useAtomCommand(requiresGitHubSignInAtom, { reportFailure: false });
+  const githubSignIn = useRemoteGitHubSignIn(githubSignInHost ?? "");
   const savedBackendSessionRef = useRef(0);
   const isSshDiscoveryActive = desktopBridge !== undefined && open && savedBackendMode === "ssh";
   const desktopSshHosts = useEnvironmentQuery(
@@ -170,6 +178,7 @@ export function AddEnvironmentDialog({
       setSavedBackendSshHost("");
       setSavedBackendSshUsername("");
       setSavedBackendSshPort("");
+      setGithubSignInHost(null);
     }
     onOpenChange(nextOpen);
   };
@@ -227,6 +236,22 @@ export function AddEnvironmentDialog({
     setIsAddingSavedBackend(true);
     onErrorChange(null);
     const session = savedBackendSessionRef.current;
+    const hostOnly =
+      savedBackendHost.trim().length > 0 &&
+      savedBackendPairingCode.trim().length === 0 &&
+      parsePairingUrlFields(savedBackendHost) === null;
+    if (hostOnly) {
+      const checked = await checkGitHubSignIn({ host: savedBackendHost.trim() });
+      if (session !== savedBackendSessionRef.current) {
+        setIsAddingSavedBackend(false);
+        return;
+      }
+      if (checked._tag === "Success" && checked.value) {
+        setGithubSignInHost(savedBackendHost.trim());
+        setIsAddingSavedBackend(false);
+        return;
+      }
+    }
     let remotePairingInput: ReturnType<typeof parseRemotePairingFields>;
     try {
       remotePairingInput = parseRemotePairingFields({
@@ -258,6 +283,11 @@ export function AddEnvironmentDialog({
     if (result._tag === "Failure") {
       if (!isAtomCommandInterrupted(result)) {
         const error = squashAtomCommandFailure(result);
+        if (isGitHubSignInRequiredError(error) && session === savedBackendSessionRef.current) {
+          setGithubSignInHost(remotePairingInput.host);
+          setIsAddingSavedBackend(false);
+          return;
+        }
         const message =
           error instanceof Error
             ? (thrownErrorMessage(error, m) ?? error.message)
@@ -295,6 +325,49 @@ export function AddEnvironmentDialog({
     );
     setIsAddingSavedBackend(false);
   };
+
+  const redeemGitHubSignIn = async (host: string, credential: string) => {
+    const expected = routeTarget ?? prefill;
+    const result = await connectPairing({
+      host,
+      pairingCode: credential,
+      ...(expected ? { expectedEnvironmentId: expected.environmentId } : {}),
+    });
+    if (result._tag === "Failure") throw squashAtomCommandFailure(result);
+    handleOpenChange(false);
+    toastManager.add(
+      routeTarget
+        ? {
+            type: "success",
+            title: gt`Route added`,
+            description: gt`${{ environment: routeTarget.label }} now has another way to connect.`,
+          }
+        : {
+            type: "success",
+            title: gt`Backend added`,
+            description: gt`The environment is saved and will reconnect on app startup.`,
+          },
+    );
+  };
+
+  const renderGitHubSignIn = (host: string) => (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">
+        <T>
+          <Var>{host}</Var> only lets in GitHub accounts its owner allowed. Sign in with GitHub to
+          add it.
+        </T>
+      </p>
+      <GitHubSignInPanel
+        start={githubSignIn.start}
+        poll={githubSignIn.poll}
+        redeem={(credential) => redeemGitHubSignIn(host, credential)}
+      />
+      <Button size="sm" variant="ghost" onClick={() => setGithubSignInHost(null)}>
+        <T>Back</T>
+      </Button>
+    </div>
+  );
 
   const handleSavedBackendSshFieldKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
@@ -713,7 +786,11 @@ export function AddEnvironmentDialog({
                 : null}
             </div>
             <AnimatedHeight>
-              {savedBackendMode === "ssh" ? renderSshFields() : renderRemoteModeBody()}
+              {savedBackendMode === "ssh"
+                ? renderSshFields()
+                : githubSignInHost !== null
+                  ? renderGitHubSignIn(githubSignInHost)
+                  : renderRemoteModeBody()}
             </AnimatedHeight>
           </div>
         </DialogPanel>

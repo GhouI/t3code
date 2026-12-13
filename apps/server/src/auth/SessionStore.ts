@@ -51,6 +51,8 @@ export interface IssuedSession {
   readonly expiresAt: DateTime.DateTime;
   readonly scopes: ReadonlyArray<AuthEnvironmentScope>;
   readonly proofKeyThumbprint?: string;
+  /** Set by renewal, whose caller has not seen the session yet. */
+  readonly subject?: string;
 }
 
 export interface VerifiedSession {
@@ -1038,6 +1040,7 @@ const make = Effect.gen(function* () {
         expiresAt,
         scopes: row.value.scopes,
         proofKeyThumbprint: input.proofKeyThumbprint,
+        subject: claims.sub,
       } satisfies IssuedSession;
     },
   );

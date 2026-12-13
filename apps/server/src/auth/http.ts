@@ -38,6 +38,7 @@ import { HttpServerRequest, HttpServerResponse } from "effect/http";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 
 import * as EnvironmentAuth from "./EnvironmentAuth.ts";
+import * as GitHubDeviceAuth from "./GitHubDeviceAuth.ts";
 import * as SessionStore from "./SessionStore.ts";
 import { traceAuthenticatedRelayRequest, traceRelayRequest } from "../cloud/traceRelayRequest.ts";
 import { deriveAuthClientMetadata } from "./utils.ts";
@@ -290,13 +291,13 @@ export const layerAuthenticatedAuth = Layer.effect(
   }),
 );
 
-export const layer = HttpApiBuilder.group(
+const layerHandlers = HttpApiBuilder.group(
   EnvironmentHttpApi,
   "auth",
   Effect.fnUntraced(function* (handlers) {
     const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;
     const sessions = yield* SessionStore.SessionStore;
-
+    const github = yield* GitHubDeviceAuth.GitHubDeviceAuth;
     return handlers
       .handle(
         "session",
@@ -480,6 +481,40 @@ export const layer = HttpApiBuilder.group(
         ),
       )
       .handle(
+        "githubSignInStart",
+        Effect.fn("environment.auth.githubSignInStart")(
+          function* (args) {
+            yield* annotateEnvironmentRequest(args.endpoint.identifier);
+            yield* appendCredentialResponseHeaders;
+            return yield* github.start();
+          },
+          Effect.catchTags({
+            GitHubSignInUnavailableError: () =>
+              failEnvironmentInvalidRequest("github_sign_in_unavailable"),
+            GitHubSignInBusyError: () => failEnvironmentInvalidRequest("github_sign_in_busy"),
+            GitHubSignInFailedError: (error) =>
+              failEnvironmentInternal("github_sign_in_failed", error, error.detail),
+          }),
+        ),
+      )
+      .handle(
+        "githubSignInPoll",
+        Effect.fn("environment.auth.githubSignInPoll")(
+          function* (args) {
+            yield* annotateEnvironmentRequest(args.endpoint.identifier);
+            yield* appendCredentialResponseHeaders;
+            return yield* github.poll(args.payload.flowId);
+          },
+          Effect.catchTags({
+            GitHubSignInUnavailableError: () =>
+              failEnvironmentInvalidRequest("github_sign_in_unavailable"),
+
+            GitHubSignInFailedError: (error) =>
+              failEnvironmentInternal("github_sign_in_failed", error, error.detail),
+          }),
+        ),
+      )
+      .handle(
         "webSocketTicket",
         Effect.fn("environment.auth.webSocketTicket")(
           function* (args) {
@@ -625,3 +660,5 @@ export const layer = HttpApiBuilder.group(
       );
   }),
 );
+
+export const layer = layerHandlers.pipe(Layer.provide(GitHubDeviceAuth.layer));

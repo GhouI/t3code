@@ -5,6 +5,7 @@ import { AUTH_SCOPE_OPTIONS as PAIRING_SCOPE_OPTIONS } from "@t3tools/shared/aut
 import { CheckIcon, PlugIcon, PlusIcon, QrCodeIcon } from "lucide-react";
 import { type ReactNode, memo, useId, useRef, useState } from "react";
 import { msg, T, useGT, useMessages, plural, part, type Msg } from "gt-react";
+import { githubLoginFromAuthSubject } from "@t3tools/contracts";
 import {
   AuthAccessWriteScope,
   AuthDiagnosticsReadScope,
@@ -78,6 +79,8 @@ import {
   endpointShareHint,
 } from "./ConnectionsSettings.logic";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { GitHubIcon } from "../Icons";
+import { SettingsRow } from "./settingsLayout";
 
 function AccessScopeSummary({
   scopes,
@@ -562,6 +565,9 @@ const ConnectedClientListRow = memo(function ConnectedClientListRow({
               dotClassName={isLive ? "bg-success" : "bg-muted-foreground/30"}
               pingClassName={isLive ? "bg-success/60 duration-2000" : null}
             />
+            {githubLoginFromAuthSubject(clientSession.subject) !== undefined ? (
+              <GitHubIcon aria-label={gt`Signed in with GitHub`} className="size-3.5 shrink-0" />
+            ) : null}
             <h3 className="text-sm font-medium text-foreground">{primaryLabel}</h3>
             {clientSession.current ? (
               <span className="text-3xs text-muted-foreground/80 rounded-md border border-border/50 bg-muted/50 px-1 py-0.5">
@@ -603,6 +609,8 @@ type AuthorizedClientsHeaderActionProps = {
   isRevokingOtherClients: boolean;
   onRevokeOtherClients: () => void;
   delegatableScopes: ReadonlyArray<AuthEnvironmentScope>;
+  /** Pairing links alone are refused, so there is no link to create. */
+  githubSignInRequired?: boolean;
 };
 
 export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHeaderAction({
@@ -612,6 +620,7 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
   isRevokingOtherClients,
   onRevokeOtherClients,
   delegatableScopes,
+  githubSignInRequired = false,
 }: AuthorizedClientsHeaderActionProps) {
   const gt = useGT();
   const m = useMessages();
@@ -705,7 +714,7 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
       >
         {isRevokingOtherClients ? gt`Revoking…` : gt`Revoke others`}
       </Button>
-      {pairingDenial !== undefined ? (
+      {pairingDenial !== undefined && !githubSignInRequired ? (
         <ManagedControl reason={pairingDenial}>
           <Button size="xs-multiline" className="max-w-full" variant="default" disabled>
             <PlusIcon className="size-3" />
@@ -717,7 +726,7 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
         open={dialogOpen && pairingDenial === undefined}
         onOpenChange={handlePairingDialogOpenChange}
       >
-        {pairingDenial === undefined ? (
+        {pairingDenial === undefined && !githubSignInRequired ? (
           <DialogTrigger
             render={
               <Button size="xs-multiline" className="max-w-full" variant="default">
@@ -1078,5 +1087,46 @@ export function NetworkAccessDescription({
         <span className="inline-flex min-w-0 max-w-full items-baseline gap-2">{summary}</span>
       )}
     </span>
+  );
+}
+
+/** The server's GitHub sign-in requirement, which is host configuration and read-only here. */
+export function GitHubSignInSettingsRow({
+  allowedUsers,
+  signedInCount,
+}: {
+  readonly allowedUsers: ReadonlyArray<string>;
+  readonly signedInCount: number;
+}) {
+  const gt = useGT();
+  return (
+    <SettingsRow
+      title={gt`GitHub sign-in required`}
+      description={
+        <T>
+          Every device signs in with an allowed GitHub account; pairing links alone are refused. The
+          host owner changes this list with <code>--github-allowed-users</code> and a restart.
+        </T>
+      }
+      status={gt`${plural(
+        { count: signedInCount },
+        {
+          "=0": "No active GitHub sessions",
+          one: part`${{ count: signedInCount }} active GitHub session`,
+          other: part`${{ count: signedInCount }} active GitHub sessions`,
+        },
+      )}`}
+    >
+      <ul className="flex flex-wrap gap-1.5 pt-2" aria-label={gt`Allowed GitHub accounts`}>
+        {allowedUsers.map((login) => (
+          <li
+            key={login}
+            className="flex items-center gap-1 rounded-md border border-border/60 bg-muted/40 px-1.5 py-0.5 font-mono text-xs"
+          >
+            <GitHubIcon aria-hidden className="size-3" />@{login}
+          </li>
+        ))}
+      </ul>
+    </SettingsRow>
   );
 }

@@ -61,3 +61,27 @@ export const pairRouteDirectly = createRuntimeCommand(connectionAtomRuntime, {
       Effect.flatMap((onboarding) => onboarding.pairDirectly(input)),
     ),
 });
+
+export const startGitHubSignIn = createRuntimeCommand(connectionAtomRuntime, {
+  label: "mobile:connection:start-github-sign-in",
+  execute: (input: { readonly host: string }) =>
+    ConnectionOnboarding.ConnectionOnboarding.pipe(
+      Effect.flatMap((onboarding) => onboarding.startGitHubSignIn(input)),
+    ),
+});
+
+export const pollGitHubSignIn = createRuntimeCommand(connectionAtomRuntime, {
+  label: "mobile:connection:poll-github-sign-in",
+  execute: (input: { readonly host: string; readonly flowId: string }) =>
+    ConnectionOnboarding.ConnectionOnboarding.pipe(
+      Effect.flatMap((onboarding) => onboarding.pollGitHubSignIn(input)),
+    ),
+});
+
+export const requiresGitHubSignIn = createRuntimeCommand(connectionAtomRuntime, {
+  label: "mobile:connection:requires-github-sign-in",
+  execute: (input: { readonly host: string }) =>
+    ConnectionOnboarding.ConnectionOnboarding.pipe(
+      Effect.flatMap((onboarding) => onboarding.requiresGitHubSignIn(input)),
+    ),
+});

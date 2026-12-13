@@ -14166,7 +14166,14 @@
     " % utilisé à ce stade"
   ],
   "7a101aceb8045610": [
-    ["count", "plural", { "one": [["count"], " en cours"], "other": [["count"], " en cours"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " en cours"],
+        "other": [["count"], " en cours"]
+      }
+    ]
   ],
   "ed38905fcb789a13": [
     "Votre session sur ",
@@ -14205,5 +14212,45 @@
     ")"
   ],
   "c868b348e6b2f4b0": "Retirer de la file d’attente",
-  "a8edc9a3b31cf829": "Retirer de la file d’attente ?"
+  "a8edc9a3b31cf829": "Retirer de la file d’attente ?",
+  "dfa812f3c3e4b42a": [
+    ["host"],
+    " n’accepte que les comptes GitHub autorisés par son propriétaire. Connectez-vous avec GitHub pour l’ajouter."
+  ],
+  "b0327e50d5be67c3": "Retour",
+  "9a201edcb9716cb0": "Échec de la connexion avec GitHub.",
+  "89006f44aa04826b": ["Ouvrez ", ["address"], " et saisissez ce code :"],
+  "0cd65deb55aac586": ["Ouvrir ", ["address"]],
+  "6448b51d12984f94": "En attente de GitHub…",
+  "9269e7c92dfe8d72": "Demande d’un code de connexion à GitHub…",
+  "15bcbf75f9302dd6": ["Connecté en tant que @", ["login"], ". Démarrage de votre session…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " n’est pas autorisé sur ce serveur. Connectez-vous avec un compte GitHub autorisé, ou demandez au propriétaire du serveur d’ajouter le vôtre."
+  ],
+  "23c591e117991f9c": "Le code a expiré avant la fin de la connexion. Obtenez un nouveau code pour réessayer.",
+  "269d940089a09390": "La connexion a été annulée sur GitHub.",
+  "f3884f4e29e50718": "Se connecter avec GitHub",
+  "ae2b1f3f1ac809ef": "Obtenir un nouveau code",
+  "cc38403ba8969e37": "Essayer un autre compte",
+  "b553bbc8d7b535b3": "Cet environnement exige une connexion avec GitHub.",
+  "04d89edd3e98b8d0": "Trop de connexions GitHub sont en attente sur cet environnement. Réessayez dans un instant.",
+  "21f3316bb8fd885f": "Cet environnement n’utilise pas la connexion avec GitHub.",
+  "97202f4fe51dff75": ["Code GitHub ", ["code"]],
+  "cb4a1ff1f284d61c": [
+    "Ouvrez ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " et saisissez ce code :"
+  ],
+  "abdc6bed545d8095": "En attente de GitHub…",
+  "588e7dacd0f80881": [["host"], " exige une connexion avec GitHub"],
+  "3253605a3ef0cc57": [
+    "Ajoutez à nouveau ",
+    ["host"],
+    " avec seulement son adresse, puis connectez-vous avec un compte GitHub autorisé par son propriétaire."
+  ]
 }

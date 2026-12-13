@@ -15998,7 +15998,16 @@
   "e05df18a60c4310e": "Gemeinsame Richtlinie",
   "1a242d5421628927": "Steuert, ob Hintergrundarbeit laufen darf, nachdem ein abonniertes Intervall ausgelöst wurde.",
   "77fdf9a4e5c0285d": "Status der Remote-Branches im Hintergrund aktualisieren.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "Sekunde", "other": "Sekunden" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "Sekunde",
+        "other": "Sekunden"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall für Anbieterzustand",
   "bae66b38e31db722": "Verfügbarkeit, Versionen und Anmeldestatus der Anbieter aktualisieren. Aktualisierungen des Modellkatalogs folgen den Update-Prüfungen der Anbieter.",
   "4105164e21ea3baf": "Energiemonitor des Hosts",
@@ -23446,5 +23455,77 @@
       }
     ],
     ")"
+  ],
+  "b553bbc8d7b535b3": "Diese Umgebung erfordert eine Anmeldung mit GitHub.",
+  "04d89edd3e98b8d0": "Zu viele GitHub-Anmeldungen warten auf diese Umgebung. Versuche es gleich noch einmal.",
+  "21f3316bb8fd885f": "Diese Umgebung verwendet keine GitHub-Anmeldung.",
+  "9a201edcb9716cb0": "Anmeldung mit GitHub fehlgeschlagen.",
+  "1dc8452b246572fb": "Die Zwischenablage-API ist beim Kopieren des GitHub-Codes nicht verfügbar.",
+  "25a1f4a0fe30408f": "Der GitHub-Code konnte nicht in die Zwischenablage kopiert werden.",
+  "0cd65deb55aac586": [["address"], " öffnen"],
+  "9269e7c92dfe8d72": "GitHub wird nach einem Anmeldecode gefragt…",
+  "15bcbf75f9302dd6": ["Angemeldet als @", ["login"], ". Deine Sitzung wird gestartet…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " ist auf diesem Server nicht zugelassen. Melde dich mit einem zugelassenen GitHub-Konto an oder bitte den Besitzer des Servers, deines hinzuzufügen."
+  ],
+  "23c591e117991f9c": "Der Code ist abgelaufen, bevor die Anmeldung abgeschlossen war. Hol dir einen neuen Code, um es erneut zu versuchen.",
+  "269d940089a09390": "Die Anmeldung wurde auf GitHub abgebrochen.",
+  "ae2b1f3f1ac809ef": "Neuen Code anfordern",
+  "cc38403ba8969e37": "Anderes Konto verwenden",
+  "cb4a1ff1f284d61c": [
+    "Öffne ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " und gib diesen Code ein:"
+  ],
+  "abdc6bed545d8095": "Warte auf GitHub…",
+  "c9bced027668b13b": "Bei dieser Umgebung anmelden",
+  "590a18cc8016325c": "Dieser Server lässt nur GitHub-Konten zu, die sein Besitzer erlaubt hat. Melde dich mit GitHub an, um fortzufahren.",
+  "c7f61322466cd92c": "Dieses Backend lässt nur GitHub-Konten zu, die sein Besitzer erlaubt hat. Melde dich mit GitHub an, um es hinzuzufügen.",
+  "bf57a585dfe34e7c": "Mit GitHub anmelden, um dieses Backend hinzuzufügen",
+  "ae383a9b5c23f3b0": [
+    ["origin"],
+    " lehnt Pairing-Links allein ab. Öffne die Einstellungen, dann Umgebungen, wähle Umgebung hinzufügen und gib nur die Adresse ein, um dich mit GitHub anzumelden."
+  ],
+  "f0fd210760830742": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " lässt nur GitHub-Konten zu, die sein Besitzer erlaubt hat. Melde dich mit GitHub an, um es hinzuzufügen."
+  ],
+  "bee1dc08640d11db": "Mit GitHub angemeldet",
+  "dcd9794e30b9beef": "GitHub-Anmeldung erforderlich",
+  "5555a776e7a87fc0": [
+    [
+      "count",
+      "plural",
+      {
+        "=0": "Keine aktiven GitHub-Sitzungen",
+        "one": [["count"], " aktive GitHub-Sitzung"],
+        "other": [["count"], " aktive GitHub-Sitzungen"]
+      }
+    ]
+  ],
+  "f7b4fb54ff4ca9e4": "Erlaubte GitHub-Konten",
+  "944ac5b020154adc": [
+    "Jedes Gerät meldet sich mit einem erlaubten GitHub-Konto an; Pairing-Links allein werden abgelehnt. Der Besitzer des Hosts ändert diese Liste mit ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "--github-allowed-users"
+    },
+    " und einem Neustart."
+  ],
+  "410a2320e92f8bb5": "Zu viele GitHub-Anmeldungen warten auf diesem Server. Versuche es gleich noch einmal.",
+  "588e7dacd0f80881": [["host"], " erfordert eine Anmeldung mit GitHub"],
+  "3253605a3ef0cc57": [
+    "Füge ",
+    ["host"],
+    " erneut nur mit seiner Adresse hinzu und melde dich dann mit einem GitHub-Konto an, das sein Besitzer erlaubt hat."
   ]
 }

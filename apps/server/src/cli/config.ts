@@ -7,7 +7,7 @@ import {
 } from "@t3tools/shared/observability";
 import * as OtelEnvironment from "@t3tools/shared/otelEnvironment";
 import { parsePersistedServerObservabilitySettings } from "@t3tools/shared/serverSettings";
-import { DesktopBackendBootstrap, PortSchema } from "@t3tools/contracts";
+import { DesktopBackendBootstrap, isGitHubLogin, PortSchema } from "@t3tools/contracts";
 import * as Config from "effect/Config";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -95,6 +95,19 @@ const lanFlag = Flag.Boolean("lan").pipe(
   Flag.optional,
 );
 
+const githubClientIdFlag = Flag.String("github-client-id").pipe(
+  Flag.withDescription(
+    "Client ID of a GitHub OAuth App with device flow enabled. With --github-allowed-users, every client must sign in with GitHub (equivalent to T3CODE_GITHUB_CLIENT_ID).",
+  ),
+  Flag.optional,
+);
+const githubAllowedUsersFlag = Flag.String("github-allowed-users").pipe(
+  Flag.withDescription(
+    "Comma-separated GitHub usernames allowed to sign in, such as `octocat,hubot` (equivalent to T3CODE_GITHUB_ALLOWED_USERS).",
+  ),
+  Flag.optional,
+);
+
 export const traceFileConfig = Config.String("T3CODE_TRACE_FILE").pipe(
   Config.option,
   Config.map(Option.getOrUndefined),
@@ -175,6 +188,14 @@ const EnvServerConfig = Config.all({
     Config.map(Option.getOrUndefined),
   ),
   lan: Config.Boolean("T3CODE_LAN").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  githubClientId: Config.String("T3CODE_GITHUB_CLIENT_ID").pipe(
+    Config.option,
+    Config.map(Option.getOrUndefined),
+  ),
+  githubAllowedUsers: Config.String("T3CODE_GITHUB_ALLOWED_USERS").pipe(
+    Config.option,
+    Config.map(Option.getOrUndefined),
+  ),
 });
 
 const DevAuthTokenConfig = Config.Redacted("T3CODE_DEV_AUTH_TOKEN").pipe(
@@ -211,6 +232,8 @@ export interface CliServerFlags {
   readonly tailscaleServeEnabled: Option.Option<boolean>;
   readonly tailscaleServePort: Option.Option<number>;
   readonly lan: Option.Option<boolean>;
+  readonly githubClientId: Option.Option<string>;
+  readonly githubAllowedUsers: Option.Option<string>;
 }
 
 export interface CliAuthLocationFlags {
@@ -246,7 +269,55 @@ export const sharedServerCommandFlags = {
   tailscaleServeEnabled: tailscaleServeFlag,
   tailscaleServePort: tailscaleServePortFlag,
   lan: lanFlag,
+  githubClientId: githubClientIdFlag,
+  githubAllowedUsers: githubAllowedUsersFlag,
 } as const;
+
+/**
+ * GitHub sign-in is on only with both a client ID and allowed users; one without the other
+ * is a mistake that would otherwise leave the server open or locked, so it refuses to start.
+ */
+export const resolveGitHubSignInConfig = Effect.fn("config.resolveGitHubSignInConfig")(
+  function* (input: {
+    readonly clientId: string | undefined;
+    readonly allowedUsers: string | undefined;
+  }) {
+    const clientId = input.clientId?.trim() ?? "";
+    const allowedUsers = [
+      ...new Set(
+        (input.allowedUsers ?? "")
+          .split(",")
+          .map((entry) => entry.trim().replace(/^@/, "").toLowerCase())
+          .filter((entry) => entry.length > 0),
+      ),
+    ];
+    if (clientId.length === 0 && allowedUsers.length === 0) return undefined;
+    if (clientId.length === 0) {
+      return yield* new CliError.UserError({
+        cause:
+          "GitHub sign-in needs a GitHub OAuth App client ID. Set --github-client-id (or T3CODE_GITHUB_CLIENT_ID) along with --github-allowed-users, or unset both.",
+      });
+    }
+    if (allowedUsers.length === 0) {
+      return yield* new CliError.UserError({
+        cause:
+          "GitHub sign-in needs at least one allowed GitHub username. Set --github-allowed-users (or T3CODE_GITHUB_ALLOWED_USERS) along with --github-client-id, or unset both.",
+      });
+    }
+    if (!/^[\w.-]{1,128}$/.test(clientId)) {
+      return yield* new CliError.UserError({
+        cause: `"${clientId}" is not a GitHub OAuth App client ID. Copy the Client ID from the app's settings page on GitHub.`,
+      });
+    }
+    const invalid = allowedUsers.filter((login) => !isGitHubLogin(login));
+    if (invalid.length > 0) {
+      return yield* new CliError.UserError({
+        cause: `Not a GitHub username: ${invalid.join(", ")}. List usernames separated by commas, such as octocat,hubot.`,
+      });
+    }
+    return { clientId, allowedUsers } satisfies ServerConfig.GitHubSignInConfig;
+  },
+);
 
 const resolveOptionPrecedence = <Value>(
   ...values: ReadonlyArray<Option.Option<Value>>
@@ -306,7 +377,24 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     tailscaleServeEnabled: flags.tailscaleServeEnabled ?? Option.none(),
     tailscaleServePort: flags.tailscaleServePort ?? Option.none(),
     lan: flags.lan ?? Option.none(),
+    githubClientId: flags.githubClientId ?? Option.none(),
+    githubAllowedUsers: flags.githubAllowedUsers ?? Option.none(),
   } satisfies CliServerFlags;
+  const githubSignIn = yield* resolveGitHubSignInConfig({
+    clientId: Option.getOrUndefined(
+      resolveOptionPrecedence(
+        normalizedFlags.githubClientId,
+        Option.fromUndefinedOr(env.githubClientId),
+      ),
+    ),
+    allowedUsers: Option.getOrUndefined(
+      resolveOptionPrecedence(
+        normalizedFlags.githubAllowedUsers,
+        Option.fromUndefinedOr(env.githubAllowedUsers),
+      ),
+    ),
+  });
+
   const bootstrapFd = Option.getOrUndefined(normalizedFlags.bootstrapFd) ?? env.bootstrapFd;
   const bootstrapEnvelope =
     bootstrapFd !== undefined
@@ -561,6 +649,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     logWebSocketEvents,
     tailscaleServeEnabled,
     tailscaleServePort,
+    ...(githubSignIn === undefined ? {} : { githubSignIn }),
   };
 
   return config;
@@ -586,6 +675,8 @@ export const resolveCliAuthConfig = (
       tailscaleServeEnabled: Option.none(),
       tailscaleServePort: Option.none(),
       lan: Option.none(),
+      githubClientId: Option.none(),
+      githubAllowedUsers: Option.none(),
     },
     cliLogLevel,
     options,

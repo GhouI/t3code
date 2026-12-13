@@ -598,6 +598,11 @@ export const pairCommand = Command.make("pair", {
         }
       }
 
+      if (target.descriptor.capabilities.githubSignIn === true) {
+        notes.push(
+          "This server requires GitHub sign-in, so the token alone is refused. The pairing URL opens the server, where you sign in with an allowed GitHub account.",
+        );
+      }
       const config = yield* makePairServerConfig({ target, logLevel });
       const issued = yield* mintPairingLink({
         config,

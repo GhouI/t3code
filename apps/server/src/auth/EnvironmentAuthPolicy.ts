@@ -44,6 +44,7 @@ export const make = Effect.gen(function* () {
     bootstrapMethods,
     sessionMethods: ["browser-session-cookie", "bearer-access-token", "dpop-access-token"],
     serverUpdateScope: AuthEnvironmentMaintainScope,
+    ...(config.githubSignIn === undefined ? {} : { githubSignInRequired: true }),
     sessionCookieName: resolveSessionCookieName({
       mode: config.mode,
       port: config.port,

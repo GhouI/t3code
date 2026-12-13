@@ -15854,7 +15854,16 @@
   "e05df18a60c4310e": "Delad policy",
   "1a242d5421628927": "Styr om bakgrundsarbete får köras efter att ett prenumererat intervall har utlösts.",
   "77fdf9a4e5c0285d": "Uppdatera status för fjärrgrenar i bakgrunden.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "sekund", "other": "sekunder" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "sekund",
+        "other": "sekunder"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall för leverantörshälsa",
   "bae66b38e31db722": "Uppdatera leverantörernas tillgänglighet, versioner och autentiseringsstatus. Uppdateringar av modellkatalogen följer leverantörens uppdateringskontroller.",
   "4105164e21ea3baf": "Strömövervakning av värd",
@@ -23217,5 +23226,77 @@
       }
     ],
     ")"
+  ],
+  "b553bbc8d7b535b3": "Den här miljön kräver inloggning med GitHub.",
+  "04d89edd3e98b8d0": "För många GitHub-inloggningar väntar på den här miljön. Försök igen om en stund.",
+  "21f3316bb8fd885f": "Den här miljön använder inte inloggning med GitHub.",
+  "9a201edcb9716cb0": "Inloggningen med GitHub misslyckades.",
+  "1dc8452b246572fb": "Urklipps-API:et är inte tillgängligt när GitHub-koden kopieras.",
+  "25a1f4a0fe30408f": "Det gick inte att kopiera GitHub-koden till urklipp.",
+  "0cd65deb55aac586": ["Öppna ", ["address"]],
+  "9269e7c92dfe8d72": "Ber GitHub om en inloggningskod…",
+  "15bcbf75f9302dd6": ["Inloggad som @", ["login"], ". Startar din session…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " är inte tillåtet på den här servern. Logga in med ett tillåtet GitHub-konto, eller be serverns ägare att lägga till ditt."
+  ],
+  "23c591e117991f9c": "Koden gick ut innan inloggningen blev klar. Hämta en ny kod för att försöka igen.",
+  "269d940089a09390": "Inloggningen avbröts på GitHub.",
+  "ae2b1f3f1ac809ef": "Hämta en ny kod",
+  "cc38403ba8969e37": "Prova ett annat konto",
+  "cb4a1ff1f284d61c": [
+    "Öppna ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " och ange den här koden:"
+  ],
+  "abdc6bed545d8095": "Väntar på GitHub…",
+  "c9bced027668b13b": "Logga in i den här miljön",
+  "590a18cc8016325c": "Den här servern släpper bara in GitHub-konton som ägaren har tillåtit. Logga in med GitHub för att fortsätta.",
+  "c7f61322466cd92c": "Den här backenden släpper bara in GitHub-konton som ägaren har tillåtit. Logga in med GitHub för att lägga till den.",
+  "bf57a585dfe34e7c": "Logga in med GitHub för att lägga till den här backenden",
+  "ae383a9b5c23f3b0": [
+    ["origin"],
+    " nekar parkopplingslänkar på egen hand. Öppna Inställningar, sedan Miljöer, välj Lägg till miljö och ange bara adressen för att logga in med GitHub."
+  ],
+  "f0fd210760830742": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " släpper bara in GitHub-konton som ägaren har tillåtit. Logga in med GitHub för att lägga till den."
+  ],
+  "bee1dc08640d11db": "Inloggad med GitHub",
+  "dcd9794e30b9beef": "GitHub-inloggning krävs",
+  "5555a776e7a87fc0": [
+    [
+      "count",
+      "plural",
+      {
+        "=0": "Inga aktiva GitHub-sessioner",
+        "one": [["count"], " aktiv GitHub-session"],
+        "other": [["count"], " aktiva GitHub-sessioner"]
+      }
+    ]
+  ],
+  "f7b4fb54ff4ca9e4": "Tillåtna GitHub-konton",
+  "944ac5b020154adc": [
+    "Varje enhet loggar in med ett tillåtet GitHub-konto; parkopplingslänkar på egen hand nekas. Värdens ägare ändrar listan med ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "--github-allowed-users"
+    },
+    " och en omstart."
+  ],
+  "410a2320e92f8bb5": "För många GitHub-inloggningar väntar på den här servern. Försök igen om en stund.",
+  "588e7dacd0f80881": [["host"], " kräver inloggning med GitHub"],
+  "3253605a3ef0cc57": [
+    "Lägg till ",
+    ["host"],
+    " igen med bara adressen och logga sedan in med ett GitHub-konto som ägaren har tillåtit."
   ]
 }

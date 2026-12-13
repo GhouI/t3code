@@ -130,6 +130,28 @@ If the other machine has one of these subagent branches checked out at a differe
 
 Over a link with less than full access, the thread arrives limited the way that link's delegated work is: it runs at most in the link's mode, and its agent cannot change your other threads there or use that machine's links. Moving it from an app that is also connected to the other machine lifts this. Otherwise open the thread there and choose **Make it a normal thread**.
 
+## Require GitHub sign-in
+
+A server can let in only GitHub accounts you choose. Every browser, desktop app and phone then signs in with GitHub before it gets a session, and a pairing link or code alone no longer works.
+
+1. On GitHub, open **Settings → Developer settings → OAuth Apps → New OAuth App**. Any name, homepage URL and callback URL will do (T3 Code never uses the callback). Create it, tick **Enable Device Flow**, and save. Copy its **Client ID**; you don't need a client secret.
+2. Start the server with both settings, as flags or environment variables:
+
+   ```sh
+   t3 serve --github-client-id Ov23liExample --github-allowed-users GhouI,octocat
+   # or
+   T3CODE_GITHUB_CLIENT_ID=Ov23liExample T3CODE_GITHUB_ALLOWED_USERS=GhouI,octocat t3 serve
+   ```
+
+   Usernames are separated by commas and are not case-sensitive. The server refuses to start if only one of the two is set. For the background service, put the environment variables in the service's environment and restart it.
+
+When someone opens the server (or adds it in **Settings → Environments → Add environment** with just its address), T3 Code shows **Sign in with GitHub**. It displays a short code and a link to `github.com/login/device`; enter the code there on any device, and the app signs in once GitHub confirms. An account that isn't on the list is refused. T3 Code only asks GitHub which account signed in and doesn't keep any GitHub token.
+
+- **Pairing links**: opening a pairing URL, including one from `t3 pair`, leads to the GitHub sign-in page; the token in it is not accepted.
+- **Existing devices**: sessions from before you turned GitHub sign-in on stop working until that device signs in with GitHub. So do sessions of accounts you later remove from the list (after the restart that applies the change). T3 Connect's automatic sign-in is refused too; reach the server over a direct address (LAN, Tailscale or a public URL) to sign in.
+- **Who is signed in**: **Settings → Sharing & access** shows that GitHub sign-in is required, lists the allowed accounts, and marks each GitHub session in **Authorized clients**, where you can revoke it.
+- **If GitHub is unavailable**: commands run on the host itself keep working, including `t3 auth session list`, `t3 auth session revoke` and `t3 auth session issue`, and the desktop app keeps its own local server. To let devices in without GitHub, restart the server without the two settings.
+
 ## Manage or revoke access
 
 Manage pairing links and active client sessions in **Settings → Sharing & access** or via `t3 auth --help`.

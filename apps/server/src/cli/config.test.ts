@@ -251,6 +251,8 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
         tailscaleServeEnabled: Option.none<boolean>(),
         tailscaleServePort: Option.none<number>(),
         lan: Option.none<boolean>(),
+        githubClientId: Option.none<string>(),
+        githubAllowedUsers: Option.none<string>(),
       };
       const layerConfig = ConfigProvider.layer(
         ConfigProvider.fromEnv({ env: { T3CODE_DEV_AUTH_TOKEN: secret } }),
@@ -311,6 +313,8 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
           tailscaleServeEnabled: Option.none(),
           tailscaleServePort: Option.none(),
           lan: Option.none(),
+          githubClientId: Option.none(),
+          githubAllowedUsers: Option.none(),
         },
         Option.some("Debug"),
       ).pipe(
@@ -376,6 +380,8 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
           tailscaleServeEnabled: Option.none(),
           tailscaleServePort: Option.none(),
           lan: Option.none(),
+          githubClientId: Option.none(),
+          githubAllowedUsers: Option.none(),
         },
         Option.none(),
         {
@@ -433,6 +439,8 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
     tailscaleServeEnabled: Option.none<boolean>(),
     tailscaleServePort: Option.none<number>(),
     lan: Option.none<boolean>(),
+    githubClientId: Option.none<string>(),
+    githubAllowedUsers: Option.none<string>(),
   });
 
   it.effect("binds, selects a port for and announces 127.0.0.1 when the host is localhost", () =>

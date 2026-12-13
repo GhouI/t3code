@@ -16009,7 +16009,16 @@
   "e05df18a60c4310e": "Politique partagée",
   "1a242d5421628927": "Détermine si le travail en arrière-plan peut s’exécuter après le déclenchement d’un intervalle abonné.",
   "77fdf9a4e5c0285d": "Actualiser l’état des branches distantes en arrière-plan.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "seconde", "other": "secondes" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "seconde",
+        "other": "secondes"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalle de santé des fournisseurs",
   "bae66b38e31db722": "Actualise la disponibilité, les versions et l’état d’authentification des fournisseurs. Les mises à jour du catalogue de modèles suivent les vérifications de mise à jour des fournisseurs.",
   "4105164e21ea3baf": "Moniteur d’alimentation de l’hôte",
@@ -23483,5 +23492,77 @@
       }
     ],
     ")"
+  ],
+  "b553bbc8d7b535b3": "Cet environnement exige une connexion avec GitHub.",
+  "04d89edd3e98b8d0": "Trop de connexions GitHub sont en attente sur cet environnement. Réessayez dans un instant.",
+  "21f3316bb8fd885f": "Cet environnement n’utilise pas la connexion avec GitHub.",
+  "9a201edcb9716cb0": "Échec de la connexion avec GitHub.",
+  "1dc8452b246572fb": "L'API du presse-papiers n'est pas disponible pour copier le code GitHub.",
+  "25a1f4a0fe30408f": "Impossible de copier le code GitHub dans le presse-papiers.",
+  "0cd65deb55aac586": ["Ouvrir ", ["address"]],
+  "9269e7c92dfe8d72": "Demande d’un code de connexion à GitHub…",
+  "15bcbf75f9302dd6": ["Connecté en tant que @", ["login"], ". Démarrage de votre session…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " n’est pas autorisé sur ce serveur. Connectez-vous avec un compte GitHub autorisé, ou demandez au propriétaire du serveur d’ajouter le vôtre."
+  ],
+  "23c591e117991f9c": "Le code a expiré avant la fin de la connexion. Obtenez un nouveau code pour réessayer.",
+  "269d940089a09390": "La connexion a été annulée sur GitHub.",
+  "ae2b1f3f1ac809ef": "Obtenir un nouveau code",
+  "cc38403ba8969e37": "Essayer un autre compte",
+  "cb4a1ff1f284d61c": [
+    "Ouvrez ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " et saisissez ce code :"
+  ],
+  "abdc6bed545d8095": "En attente de GitHub…",
+  "c9bced027668b13b": "Se connecter à cet environnement",
+  "590a18cc8016325c": "Ce serveur n'accepte que les comptes GitHub autorisés par son propriétaire. Connectez-vous avec GitHub pour continuer.",
+  "c7f61322466cd92c": "Ce backend n'accepte que les comptes GitHub autorisés par son propriétaire. Connectez-vous avec GitHub pour l'ajouter.",
+  "bf57a585dfe34e7c": "Connectez-vous avec GitHub pour ajouter ce backend",
+  "ae383a9b5c23f3b0": [
+    ["origin"],
+    " refuse les liens d'appairage seuls. Ouvrez Réglages, puis Environnements, choisissez Ajouter un environnement et saisissez uniquement son adresse pour vous connecter avec GitHub."
+  ],
+  "f0fd210760830742": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " n'accepte que les comptes GitHub autorisés par son propriétaire. Connectez-vous avec GitHub pour l'ajouter."
+  ],
+  "bee1dc08640d11db": "Connecté avec GitHub",
+  "dcd9794e30b9beef": "Connexion GitHub obligatoire",
+  "5555a776e7a87fc0": [
+    [
+      "count",
+      "plural",
+      {
+        "=0": "Aucune session GitHub active",
+        "one": [["count"], " session GitHub active"],
+        "other": [["count"], " sessions GitHub actives"]
+      }
+    ]
+  ],
+  "f7b4fb54ff4ca9e4": "Comptes GitHub autorisés",
+  "944ac5b020154adc": [
+    "Chaque appareil se connecte avec un compte GitHub autorisé ; les liens d'appairage seuls sont refusés. Le propriétaire de l'hôte modifie cette liste avec ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "--github-allowed-users"
+    },
+    " et un redémarrage."
+  ],
+  "410a2320e92f8bb5": "Trop de connexions GitHub sont en attente sur ce serveur. Réessayez dans un instant.",
+  "588e7dacd0f80881": [["host"], " exige une connexion avec GitHub"],
+  "3253605a3ef0cc57": [
+    "Ajoutez à nouveau ",
+    ["host"],
+    " avec seulement son adresse, puis connectez-vous avec un compte GitHub autorisé par son propriétaire."
   ]
 }

@@ -190,8 +190,65 @@ export const ServerAuthDescriptor = Schema.Struct({
   sessionCookieName: TrimmedNonEmptyString,
   /** Older servers omit this and authorize self-updates with orchestration:operate. */
   serverUpdateScope: Schema.optionalKey(Schema.Literal(AuthEnvironmentMaintainScope)),
+  /** Every client must sign in with an allowed GitHub account; pairing codes alone are refused. */
+  githubSignInRequired: Schema.optionalKey(Schema.Boolean),
 });
 export type ServerAuthDescriptor = typeof ServerAuthDescriptor.Type;
+
+/** Sessions from GitHub sign-in carry `github:<login>` as their subject. */
+export const AUTH_GITHUB_SUBJECT_PREFIX = "github:";
+
+export const githubAuthSubject = (login: string): string =>
+  `${AUTH_GITHUB_SUBJECT_PREFIX}${login.toLowerCase()}`;
+
+/** The GitHub login a session or pairing subject names, if it came from GitHub sign-in. */
+export function githubLoginFromAuthSubject(subject: string): string | undefined {
+  return subject.startsWith(AUTH_GITHUB_SUBJECT_PREFIX) &&
+    subject.length > AUTH_GITHUB_SUBJECT_PREFIX.length
+    ? subject.slice(AUTH_GITHUB_SUBJECT_PREFIX.length)
+    : undefined;
+}
+
+// GitHub logins: letters, digits and single inner hyphens, at most 39 characters.
+const GITHUB_LOGIN_PATTERN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
+export const isGitHubLogin = (value: string): boolean => GITHUB_LOGIN_PATTERN.test(value);
+
+export const AuthGitHubSignInFlowId = TrimmedNonEmptyString.check(Schema.isMaxLength(128));
+
+export const AuthGitHubSignInStartResult = Schema.Struct({
+  flowId: AuthGitHubSignInFlowId,
+  /** The code the person types at `verificationUri`. */
+  userCode: TrimmedNonEmptyString,
+  verificationUri: TrimmedNonEmptyString,
+  expiresIn: Schema.Int,
+  /** Seconds to wait between polls. */
+  interval: Schema.Int,
+});
+export type AuthGitHubSignInStartResult = typeof AuthGitHubSignInStartResult.Type;
+
+export const AuthGitHubSignInPollRequest = Schema.Struct({
+  flowId: AuthGitHubSignInFlowId,
+});
+export type AuthGitHubSignInPollRequest = typeof AuthGitHubSignInPollRequest.Type;
+
+export const AuthGitHubSignInPollResult = Schema.Union([
+  Schema.Struct({
+    status: Schema.Literals(["pending", "slow_down"]),
+    interval: Schema.Int,
+  }),
+  /** The person cancelled on GitHub, or the code expired; start again. */
+  Schema.Struct({ status: Schema.Literals(["denied", "expired"]) }),
+  /** Signed in as `login`, which the server does not allow. */
+  Schema.Struct({ status: Schema.Literal("not_allowed"), login: TrimmedNonEmptyString }),
+  /** A one-time pairing credential for `login`; redeem it like any pairing code. */
+  Schema.Struct({
+    status: Schema.Literal("signed_in"),
+    login: TrimmedNonEmptyString,
+    credential: TrimmedNonEmptyString,
+    expiresAt: Schema.DateTimeUtc,
+  }),
+]);
+export type AuthGitHubSignInPollResult = typeof AuthGitHubSignInPollResult.Type;
 
 export const AuthBrowserSessionRequest = Schema.Struct({
   credential: TrimmedNonEmptyString,
@@ -407,6 +464,10 @@ export const AuthAccessSnapshot = Schema.Struct({
   clientSessions: Schema.Array(AuthClientSession),
   /** Older servers omit it; they have no device approval. */
   connectDevices: Schema.optionalKey(Schema.Array(AuthConnectDevice)),
+  /** Present while the server requires GitHub sign-in; the allowlist is server configuration. */
+  githubSignIn: Schema.optionalKey(
+    Schema.Struct({ allowedUsers: Schema.Array(TrimmedNonEmptyString) }),
+  ),
 });
 export type AuthAccessSnapshot = typeof AuthAccessSnapshot.Type;
 

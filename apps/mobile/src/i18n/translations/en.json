@@ -13898,7 +13898,14 @@
     "% used by now"
   ],
   "7a101aceb8045610": [
-    ["count", "plural", { "one": [["count"], " running"], "other": [["count"], " running"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " running"],
+        "other": [["count"], " running"]
+      }
+    ]
   ],
   "ed38905fcb789a13": ["Your session on ", ["targetName"], " cannot create pairing codes."],
   "1ea17acfdb86b419": "Use a pairing code instead",
@@ -13933,5 +13940,45 @@
     ")"
   ],
   "c868b348e6b2f4b0": "Remove from queue",
-  "a8edc9a3b31cf829": "Remove from queue?"
+  "a8edc9a3b31cf829": "Remove from queue?",
+  "dfa812f3c3e4b42a": [
+    ["host"],
+    " only lets in GitHub accounts its owner allowed. Sign in with GitHub to add it."
+  ],
+  "b0327e50d5be67c3": "Back",
+  "9a201edcb9716cb0": "GitHub sign-in failed.",
+  "89006f44aa04826b": ["Open ", ["address"], " and enter this code:"],
+  "0cd65deb55aac586": ["Open ", ["address"]],
+  "6448b51d12984f94": "Waiting for GitHub…",
+  "9269e7c92dfe8d72": "Asking GitHub for a sign-in code…",
+  "15bcbf75f9302dd6": ["Signed in as @", ["login"], ". Starting your session…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " isn't allowed on this server. Sign in with an allowed GitHub account, or ask the server's owner to add yours."
+  ],
+  "23c591e117991f9c": "The code expired before sign-in finished. Get a new code to try again.",
+  "269d940089a09390": "Sign-in was cancelled on GitHub.",
+  "f3884f4e29e50718": "Sign in with GitHub",
+  "ae2b1f3f1ac809ef": "Get a new code",
+  "cc38403ba8969e37": "Try another account",
+  "b553bbc8d7b535b3": "This environment requires signing in with GitHub.",
+  "04d89edd3e98b8d0": "Too many GitHub sign-ins are waiting on this environment. Try again shortly.",
+  "21f3316bb8fd885f": "This environment does not use GitHub sign-in.",
+  "97202f4fe51dff75": ["GitHub code ", ["code"]],
+  "cb4a1ff1f284d61c": [
+    "Open ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " and enter this code:"
+  ],
+  "abdc6bed545d8095": "Waiting for GitHub…",
+  "588e7dacd0f80881": [["host"], " requires signing in with GitHub"],
+  "3253605a3ef0cc57": [
+    "Add ",
+    ["host"],
+    " again with only its address, then sign in with a GitHub account its owner allowed."
+  ]
 }

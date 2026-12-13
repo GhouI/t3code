@@ -15968,7 +15968,16 @@
   "e05df18a60c4310e": "Política compartilhada",
   "1a242d5421628927": "Controla se o trabalho em segundo plano pode rodar depois que um intervalo inscrito dispara.",
   "77fdf9a4e5c0285d": "Atualiza o status dos branches remotos em segundo plano.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "segundo",
+        "other": "segundos"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalo de saúde dos provedores",
   "bae66b38e31db722": "Atualiza a disponibilidade, as versões e o estado de autenticação dos provedores. As atualizações do catálogo de modelos seguem as verificações de atualização dos provedores.",
   "4105164e21ea3baf": "Monitor de energia do host",
@@ -23384,5 +23393,77 @@
       }
     ],
     ")"
+  ],
+  "b553bbc8d7b535b3": "Este ambiente exige entrar com o GitHub.",
+  "04d89edd3e98b8d0": "Há muitos acessos do GitHub aguardando neste ambiente. Tente novamente em instantes.",
+  "21f3316bb8fd885f": "Este ambiente não usa acesso com o GitHub.",
+  "9a201edcb9716cb0": "Falha ao entrar com o GitHub.",
+  "1dc8452b246572fb": "A API da área de transferência não está disponível ao copiar o código do GitHub.",
+  "25a1f4a0fe30408f": "Não foi possível copiar o código do GitHub para a área de transferência.",
+  "0cd65deb55aac586": ["Abrir ", ["address"]],
+  "9269e7c92dfe8d72": "Pedindo ao GitHub um código de acesso…",
+  "15bcbf75f9302dd6": ["Conectado como @", ["login"], ". Iniciando sua sessão…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " não tem permissão neste servidor. Entre com uma conta do GitHub autorizada ou peça ao proprietário do servidor para adicionar a sua."
+  ],
+  "23c591e117991f9c": "O código expirou antes de concluir o acesso. Gere um novo código para tentar novamente.",
+  "269d940089a09390": "O acesso foi cancelado no GitHub.",
+  "ae2b1f3f1ac809ef": "Gerar novo código",
+  "cc38403ba8969e37": "Tentar outra conta",
+  "cb4a1ff1f284d61c": [
+    "Abra ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " e digite este código:"
+  ],
+  "abdc6bed545d8095": "Aguardando o GitHub…",
+  "c9bced027668b13b": "Entrar neste ambiente",
+  "590a18cc8016325c": "Este servidor só aceita contas do GitHub permitidas pelo proprietário. Entre com o GitHub para continuar.",
+  "c7f61322466cd92c": "Este backend só aceita contas do GitHub permitidas pelo proprietário. Entre com o GitHub para adicioná-lo.",
+  "bf57a585dfe34e7c": "Entre com o GitHub para adicionar este backend",
+  "ae383a9b5c23f3b0": [
+    ["origin"],
+    " recusa links de pareamento sozinhos. Abra Configurações, depois Ambientes, escolha Adicionar ambiente e digite só o endereço para entrar com o GitHub."
+  ],
+  "f0fd210760830742": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " só aceita contas do GitHub permitidas pelo proprietário. Entre com o GitHub para adicioná-lo."
+  ],
+  "bee1dc08640d11db": "Conectado com o GitHub",
+  "dcd9794e30b9beef": "Login com GitHub obrigatório",
+  "5555a776e7a87fc0": [
+    [
+      "count",
+      "plural",
+      {
+        "=0": "Nenhuma sessão do GitHub ativa",
+        "one": [["count"], " sessão do GitHub ativa"],
+        "other": [["count"], " sessões do GitHub ativas"]
+      }
+    ]
+  ],
+  "f7b4fb54ff4ca9e4": "Contas do GitHub permitidas",
+  "944ac5b020154adc": [
+    "Cada dispositivo entra com uma conta do GitHub permitida; links de pareamento sozinhos são recusados. O proprietário do host altera esta lista com ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "--github-allowed-users"
+    },
+    " e uma reinicialização."
+  ],
+  "410a2320e92f8bb5": "Há muitos logins do GitHub aguardando neste servidor. Tente novamente em instantes.",
+  "588e7dacd0f80881": [["host"], " exige login com o GitHub"],
+  "3253605a3ef0cc57": [
+    "Adicione ",
+    ["host"],
+    " novamente só com o endereço e depois entre com uma conta do GitHub permitida pelo proprietário."
   ]
 }

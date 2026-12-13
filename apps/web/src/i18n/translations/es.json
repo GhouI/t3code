@@ -15929,7 +15929,16 @@
   "e05df18a60c4310e": "Política compartida",
   "1a242d5421628927": "Controla si el trabajo en segundo plano puede ejecutarse cuando vence un intervalo suscrito.",
   "77fdf9a4e5c0285d": "Actualiza en segundo plano el estado de las ramas remotas.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "segundo",
+        "other": "segundos"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalo de estado de los proveedores",
   "bae66b38e31db722": "Actualiza la disponibilidad, las versiones y el estado de autenticación de los proveedores. Las actualizaciones del catálogo de modelos siguen a las comprobaciones de actualización de proveedores.",
   "4105164e21ea3baf": "Monitor de energía del host",
@@ -23376,5 +23385,77 @@
       }
     ],
     ")"
+  ],
+  "b553bbc8d7b535b3": "Este entorno requiere iniciar sesión con GitHub.",
+  "04d89edd3e98b8d0": "Hay demasiados inicios de sesión de GitHub pendientes en este entorno. Vuelve a intentarlo en breve.",
+  "21f3316bb8fd885f": "Este entorno no usa el inicio de sesión con GitHub.",
+  "9a201edcb9716cb0": "No se pudo iniciar sesión con GitHub.",
+  "1dc8452b246572fb": "La API del portapapeles no está disponible al copiar el código de GitHub.",
+  "25a1f4a0fe30408f": "No se pudo copiar el código de GitHub al portapapeles.",
+  "0cd65deb55aac586": ["Abrir ", ["address"]],
+  "9269e7c92dfe8d72": "Pidiendo a GitHub un código de inicio de sesión…",
+  "15bcbf75f9302dd6": ["Sesión iniciada como @", ["login"], ". Iniciando tu sesión…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " no tiene permiso en este servidor. Inicia sesión con una cuenta de GitHub autorizada o pide al propietario del servidor que añada la tuya."
+  ],
+  "23c591e117991f9c": "El código caducó antes de terminar el inicio de sesión. Obtén un código nuevo para volver a intentarlo.",
+  "269d940089a09390": "Se canceló el inicio de sesión en GitHub.",
+  "ae2b1f3f1ac809ef": "Obtener un código nuevo",
+  "cc38403ba8969e37": "Probar otra cuenta",
+  "cb4a1ff1f284d61c": [
+    "Abre ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " e introduce este código:"
+  ],
+  "abdc6bed545d8095": "Esperando a GitHub…",
+  "c9bced027668b13b": "Inicia sesión en este entorno",
+  "590a18cc8016325c": "Este servidor solo admite las cuentas de GitHub que su propietario permitió. Inicia sesión con GitHub para continuar.",
+  "c7f61322466cd92c": "Este backend solo admite las cuentas de GitHub que su propietario permitió. Inicia sesión con GitHub para añadirlo.",
+  "bf57a585dfe34e7c": "Inicia sesión con GitHub para añadir este backend",
+  "ae383a9b5c23f3b0": [
+    ["origin"],
+    " rechaza los enlaces de emparejamiento por sí solos. Abre Ajustes, luego Entornos, elige Añadir entorno e introduce solo su dirección para iniciar sesión con GitHub."
+  ],
+  "f0fd210760830742": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " solo admite las cuentas de GitHub que su propietario permitió. Inicia sesión con GitHub para añadirlo."
+  ],
+  "bee1dc08640d11db": "Sesión iniciada con GitHub",
+  "dcd9794e30b9beef": "Inicio de sesión con GitHub obligatorio",
+  "5555a776e7a87fc0": [
+    [
+      "count",
+      "plural",
+      {
+        "=0": "Ninguna sesión de GitHub activa",
+        "one": [["count"], " sesión de GitHub activa"],
+        "other": [["count"], " sesiones de GitHub activas"]
+      }
+    ]
+  ],
+  "f7b4fb54ff4ca9e4": "Cuentas de GitHub permitidas",
+  "944ac5b020154adc": [
+    "Cada dispositivo inicia sesión con una cuenta de GitHub permitida; los enlaces de emparejamiento por sí solos se rechazan. El propietario del host cambia esta lista con ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "--github-allowed-users"
+    },
+    " y un reinicio."
+  ],
+  "410a2320e92f8bb5": "Hay demasiados inicios de sesión con GitHub esperando en este servidor. Inténtalo de nuevo en un momento.",
+  "588e7dacd0f80881": [["host"], " requiere iniciar sesión con GitHub"],
+  "3253605a3ef0cc57": [
+    "Añade ",
+    ["host"],
+    " de nuevo solo con su dirección y luego inicia sesión con una cuenta de GitHub que su propietario haya permitido."
   ]
 }

@@ -15738,7 +15738,16 @@
   "e05df18a60c4310e": "Shared policy",
   "1a242d5421628927": "Controls whether background work may run after a subscribed interval fires.",
   "77fdf9a4e5c0285d": "Refresh remote branch status in the background.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "second", "other": "seconds" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "second",
+        "other": "seconds"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Provider health interval",
   "bae66b38e31db722": "Refresh provider availability, versions, and auth state. Model catalog updates follow Provider update checks.",
   "4105164e21ea3baf": "Host power monitor",
@@ -23076,5 +23085,77 @@
       }
     ],
     ")"
+  ],
+  "b553bbc8d7b535b3": "This environment requires signing in with GitHub.",
+  "04d89edd3e98b8d0": "Too many GitHub sign-ins are waiting on this environment. Try again shortly.",
+  "21f3316bb8fd885f": "This environment does not use GitHub sign-in.",
+  "9a201edcb9716cb0": "GitHub sign-in failed.",
+  "1dc8452b246572fb": "Clipboard API is unavailable while copying the GitHub code.",
+  "25a1f4a0fe30408f": "Failed to copy the GitHub code to the clipboard.",
+  "0cd65deb55aac586": ["Open ", ["address"]],
+  "9269e7c92dfe8d72": "Asking GitHub for a sign-in code…",
+  "15bcbf75f9302dd6": ["Signed in as @", ["login"], ". Starting your session…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " isn't allowed on this server. Sign in with an allowed GitHub account, or ask the server's owner to add yours."
+  ],
+  "23c591e117991f9c": "The code expired before sign-in finished. Get a new code to try again.",
+  "269d940089a09390": "Sign-in was cancelled on GitHub.",
+  "ae2b1f3f1ac809ef": "Get a new code",
+  "cc38403ba8969e37": "Try another account",
+  "cb4a1ff1f284d61c": [
+    "Open ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " and enter this code:"
+  ],
+  "abdc6bed545d8095": "Waiting for GitHub…",
+  "c9bced027668b13b": "Sign in to this environment",
+  "590a18cc8016325c": "This server only lets in GitHub accounts its owner allowed. Sign in with GitHub to continue.",
+  "c7f61322466cd92c": "This backend only lets in GitHub accounts its owner allowed. Sign in with GitHub to add it.",
+  "bf57a585dfe34e7c": "Sign in with GitHub to add this backend",
+  "ae383a9b5c23f3b0": [
+    ["origin"],
+    " refuses pairing links alone. Open Settings, then Environments, choose Add environment and enter only its address to sign in with GitHub."
+  ],
+  "f0fd210760830742": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " only lets in GitHub accounts its owner allowed. Sign in with GitHub to add it."
+  ],
+  "bee1dc08640d11db": "Signed in with GitHub",
+  "dcd9794e30b9beef": "GitHub sign-in required",
+  "5555a776e7a87fc0": [
+    [
+      "count",
+      "plural",
+      {
+        "=0": "No active GitHub sessions",
+        "one": [["count"], " active GitHub session"],
+        "other": [["count"], " active GitHub sessions"]
+      }
+    ]
+  ],
+  "f7b4fb54ff4ca9e4": "Allowed GitHub accounts",
+  "944ac5b020154adc": [
+    "Every device signs in with an allowed GitHub account; pairing links alone are refused. The host owner changes this list with ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "--github-allowed-users"
+    },
+    " and a restart."
+  ],
+  "410a2320e92f8bb5": "Too many GitHub sign-ins are waiting on this server. Try again shortly.",
+  "588e7dacd0f80881": [["host"], " requires signing in with GitHub"],
+  "3253605a3ef0cc57": [
+    "Add ",
+    ["host"],
+    " again with only its address, then sign in with a GitHub account its owner allowed."
   ]
 }

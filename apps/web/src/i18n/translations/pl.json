@@ -17282,7 +17282,12 @@
     [
       "count",
       "plural",
-      { "few": "sekundy", "many": "sekund", "one": "sekunda", "other": "sekundy" }
+      {
+        "few": "sekundy",
+        "many": "sekund",
+        "one": "sekunda",
+        "other": "sekundy"
+      }
     ]
   ],
   "ec045fc4902f8611": "Interwał sprawdzania stanu dostawcy",
@@ -25018,5 +25023,79 @@
       }
     ],
     ")"
+  ],
+  "b553bbc8d7b535b3": "To środowisko wymaga zalogowania się przez GitHub.",
+  "04d89edd3e98b8d0": "Na to środowisko czeka zbyt wiele logowań przez GitHub. Spróbuj ponownie za chwilę.",
+  "21f3316bb8fd885f": "To środowisko nie używa logowania przez GitHub.",
+  "9a201edcb9716cb0": "Logowanie przez GitHub nie powiodło się.",
+  "1dc8452b246572fb": "Interfejs API schowka jest niedostępny podczas kopiowania kodu GitHub.",
+  "25a1f4a0fe30408f": "Nie udało się skopiować kodu GitHub do schowka.",
+  "0cd65deb55aac586": ["Otwórz ", ["address"]],
+  "9269e7c92dfe8d72": "Pobieranie kodu logowania z GitHub…",
+  "15bcbf75f9302dd6": ["Zalogowano jako @", ["login"], ". Uruchamianie sesji…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " nie ma dostępu do tego serwera. Zaloguj się dozwolonym kontem GitHub albo poproś właściciela serwera o dodanie Twojego."
+  ],
+  "23c591e117991f9c": "Kod wygasł przed zakończeniem logowania. Pobierz nowy kod, aby spróbować ponownie.",
+  "269d940089a09390": "Logowanie zostało anulowane w GitHub.",
+  "ae2b1f3f1ac809ef": "Pobierz nowy kod",
+  "cc38403ba8969e37": "Użyj innego konta",
+  "cb4a1ff1f284d61c": [
+    "Otwórz ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " i wpisz ten kod:"
+  ],
+  "abdc6bed545d8095": "Czekanie na GitHub…",
+  "c9bced027668b13b": "Zaloguj się do tego środowiska",
+  "590a18cc8016325c": "Ten serwer wpuszcza tylko konta GitHub dozwolone przez jego właściciela. Zaloguj się przez GitHub, aby kontynuować.",
+  "c7f61322466cd92c": "Ten backend wpuszcza tylko konta GitHub dozwolone przez jego właściciela. Zaloguj się przez GitHub, aby go dodać.",
+  "bf57a585dfe34e7c": "Zaloguj się przez GitHub, aby dodać ten backend",
+  "ae383a9b5c23f3b0": [
+    ["origin"],
+    " odrzuca same linki parowania. Otwórz Ustawienia, potem Środowiska, wybierz Dodaj środowisko i wpisz tylko jego adres, aby zalogować się przez GitHub."
+  ],
+  "f0fd210760830742": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " wpuszcza tylko konta GitHub dozwolone przez jego właściciela. Zaloguj się przez GitHub, aby go dodać."
+  ],
+  "bee1dc08640d11db": "Zalogowano przez GitHub",
+  "dcd9794e30b9beef": "Wymagane logowanie przez GitHub",
+  "5555a776e7a87fc0": [
+    [
+      "count",
+      "plural",
+      {
+        "=0": "Brak aktywnych sesji GitHub",
+        "one": [["count"], " aktywna sesja GitHub"],
+        "few": [["count"], " aktywne sesje GitHub"],
+        "many": [["count"], " aktywnych sesji GitHub"],
+        "other": [["count"], " aktywnych sesji GitHub"]
+      }
+    ]
+  ],
+  "f7b4fb54ff4ca9e4": "Dozwolone konta GitHub",
+  "944ac5b020154adc": [
+    "Każde urządzenie loguje się dozwolonym kontem GitHub; same linki parowania są odrzucane. Właściciel hosta zmienia tę listę za pomocą ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "--github-allowed-users"
+    },
+    " i ponownego uruchomienia."
+  ],
+  "410a2320e92f8bb5": "Na tym serwerze czeka zbyt wiele logowań przez GitHub. Spróbuj ponownie za chwilę.",
+  "588e7dacd0f80881": [["host"], " wymaga logowania przez GitHub"],
+  "3253605a3ef0cc57": [
+    "Dodaj ",
+    ["host"],
+    " ponownie, podając tylko jego adres, a potem zaloguj się kontem GitHub dozwolonym przez jego właściciela."
   ]
 }

@@ -15252,5 +15252,45 @@
     ")"
   ],
   "c868b348e6b2f4b0": "Usuń z kolejki",
-  "a8edc9a3b31cf829": "Usuń z kolejki?"
+  "a8edc9a3b31cf829": "Usuń z kolejki?",
+  "dfa812f3c3e4b42a": [
+    ["host"],
+    " wpuszcza tylko konta GitHub dopuszczone przez właściciela. Zaloguj się przez GitHub, aby je dodać."
+  ],
+  "b0327e50d5be67c3": "Wstecz",
+  "9a201edcb9716cb0": "Logowanie przez GitHub nie powiodło się.",
+  "89006f44aa04826b": ["Otwórz ", ["address"], " i wpisz ten kod:"],
+  "0cd65deb55aac586": ["Otwórz ", ["address"]],
+  "6448b51d12984f94": "Czekanie na GitHub…",
+  "9269e7c92dfe8d72": "Pobieranie kodu logowania z GitHub…",
+  "15bcbf75f9302dd6": ["Zalogowano jako @", ["login"], ". Uruchamianie sesji…"],
+  "15a88ff00aeede05": [
+    "@",
+    ["login"],
+    " nie ma dostępu do tego serwera. Zaloguj się dozwolonym kontem GitHub albo poproś właściciela serwera o dodanie Twojego."
+  ],
+  "23c591e117991f9c": "Kod wygasł przed zakończeniem logowania. Pobierz nowy kod, aby spróbować ponownie.",
+  "269d940089a09390": "Logowanie zostało anulowane w GitHub.",
+  "f3884f4e29e50718": "Zaloguj się przez GitHub",
+  "ae2b1f3f1ac809ef": "Pobierz nowy kod",
+  "cc38403ba8969e37": "Użyj innego konta",
+  "b553bbc8d7b535b3": "To środowisko wymaga zalogowania się przez GitHub.",
+  "04d89edd3e98b8d0": "Na to środowisko czeka zbyt wiele logowań przez GitHub. Spróbuj ponownie za chwilę.",
+  "21f3316bb8fd885f": "To środowisko nie używa logowania przez GitHub.",
+  "97202f4fe51dff75": ["Kod GitHub ", ["code"]],
+  "cb4a1ff1f284d61c": [
+    "Otwórz ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " i wpisz ten kod:"
+  ],
+  "abdc6bed545d8095": "Czekanie na GitHub…",
+  "588e7dacd0f80881": [["host"], " wymaga logowania przez GitHub"],
+  "3253605a3ef0cc57": [
+    "Dodaj ",
+    ["host"],
+    " ponownie, podając tylko jego adres, a potem zaloguj się kontem GitHub dozwolonym przez jego właściciela."
+  ]
 }

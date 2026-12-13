@@ -2418,12 +2418,17 @@ export const layerWsRpc = (
         yield* providerRegistry.refreshInstance(input.instanceId);
         return { disabled: true } as const;
       });
+      const githubSignInAccess =
+        config.githubSignIn === undefined
+          ? {}
+          : { githubSignIn: { allowedUsers: config.githubSignIn.allowedUsers } };
       const loadAuthAccessSnapshot = () =>
         Effect.all({
           pairingLinks: serverAuth.listPairingLinks(),
           clientSessions: serverAuth.listClientSessions(currentSessionId),
           connectDevices: serverAuth.listConnectDevices(),
         }).pipe(
+          Effect.map((snapshot) => ({ ...snapshot, ...githubSignInAccess })),
           Effect.mapError(
             (error) =>
               new AuthAccessStreamError({

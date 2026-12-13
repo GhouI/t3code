@@ -2,6 +2,7 @@ import * as Dialog from "../components/ui/Dialog";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigation } from "@react-navigation/native";
+import { isGitHubSignInRequiredError } from "@t3tools/client-runtime/connection";
 import { Discovery } from "@t3tools/client-runtime/relay";
 import type { EnvironmentId } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
@@ -52,6 +53,8 @@ export interface PairingOutcome {
   readonly ok: boolean;
   /** Shown beside the pairing form; null when the failure got its own dialog. */
   readonly error: string | null;
+  /** The host refuses pairing codes alone; the form offers GitHub sign-in instead. */
+  readonly githubSignInRequired: boolean;
 }
 
 /** Pairs with the environment behind a pairing link and saves it. */
@@ -67,7 +70,7 @@ export async function pairEnvironment(
   );
   if (AsyncResult.isSuccess(result)) {
     appAtomRegistry.set(connectionPairingUrlAtom, "");
-    return { ok: true, error: null };
+    return { ok: true, error: null, githubSignInRequired: false };
   }
   const error = Cause.squash(result.cause);
   const message = errorDisplayMessage(error, m) ?? m(msg("Failed to pair with the environment."));
@@ -78,9 +81,9 @@ export async function pairEnvironment(
     error.reason === "unsupported"
   ) {
     Dialog.alert(m(msg("Client not supported")), message);
-    return { ok: false, error: null };
+    return { ok: false, error: null, githubSignInRequired: false };
   }
-  return { ok: false, error: message };
+  return { ok: false, error: message, githubSignInRequired: isGitHubSignInRequiredError(error) };
 }
 
 const remoteEnvironmentProjections = createRemoteEnvironmentProjectionAtoms({
