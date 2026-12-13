@@ -237,4 +237,36 @@ describe("IssuesPage selection", () => {
 
     expect(writeText).toHaveBeenCalledWith("https://github.com/owner/repo/issues/7");
   });
+
+  it("lays issues out as a board of status columns", async () => {
+    using setupState = setup();
+    setupState.registry.set(answers, [[environmentId, issuePage("7", "Board issue", "next")]]);
+    state.search = { who: "all", status: "open", layout: "board" };
+    await using screen = await render(
+      <RegistryContext value={setupState.registry}>
+        <IssuesPage />
+      </RegistryContext>,
+    );
+    const column = screen.getByRole("region", { name: "Open" });
+    await expect.element(column).toBeInTheDocument();
+    await expect.element(column.getByRole("button", { name: /Board issue/ })).toBeInTheDocument();
+  });
+
+  it("shows For you as any of the viewer's filters", async () => {
+    using setupState = setup();
+    setupState.registry.set(answers, [[environmentId, issuePage("7", "Mine", "next")]]);
+    state.search = { who: "for-you", status: "all" };
+    await using screen = await render(
+      <RegistryContext value={setupState.registry}>
+        <IssuesPage />
+      </RegistryContext>,
+    );
+    await expect
+      .element(screen.getByRole("tab", { name: "For you" }))
+      .toHaveAttribute("aria-selected", "true");
+    await expect.element(screen.getByText("Any filter")).toBeInTheDocument();
+    await expect.element(screen.getByText("Creator")).toBeInTheDocument();
+    // The union reads first pages only, so no "Load more".
+    await expect.element(screen.getByRole("button", { name: "Load more" })).not.toBeInTheDocument();
+  });
 });

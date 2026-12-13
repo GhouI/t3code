@@ -578,6 +578,13 @@ export const ThreadGroup = Schema.Struct({
 });
 export type ThreadGroup = typeof ThreadGroup.Type;
 
+/** A Captain: a long-running lead thread shown by name and avatar, with the threads it starts. */
+export const ThreadCaptain = Schema.Struct({
+  name: TrimmedNonEmptyString.check(Schema.isMaxLength(40), Schema.isPattern(/^[^\p{Cc}]+$/u)),
+  avatar: Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 63 })),
+});
+export type ThreadCaptain = typeof ThreadCaptain.Type;
+
 export const OrchestrationV2AppThread = Schema.Struct({
   ...OrchestrationV2CreationFields,
   id: ThreadId,
@@ -637,6 +644,9 @@ export const OrchestrationV2AppThread = Schema.Struct({
   /** Absent on threads written before tags existed; read as empty. */
   tags: Schema.optional(StoredThreadTags),
   group: Schema.optional(Schema.NullOr(ThreadGroup)),
+  captain: Schema.optional(Schema.NullOr(ThreadCaptain)),
+  /** The local thread whose agent launched this one with t3_thread_launch. */
+  launchedBy: Schema.optional(ThreadId),
   /** MCP servers and skills this thread switches on or off. Absent: tools follow settings. */
   toolOverrides: Schema.optional(ThreadToolOverrides),
   lastVisitedAt: Schema.NullOr(Schema.DateTimeUtc).pipe(
@@ -2708,6 +2718,8 @@ export const OrchestrationV2ThreadShell = Schema.Struct({
   /** Absent on threads written before tags existed; read as empty. */
   tags: Schema.optional(StoredThreadTags),
   group: Schema.optional(Schema.NullOr(ThreadGroup)),
+  captain: Schema.optional(Schema.NullOr(ThreadCaptain)),
+  launchedBy: Schema.optional(ThreadId),
   /** MCP servers and skills this thread switches on or off. Absent: tools follow settings. */
   toolOverrides: Schema.optional(ThreadToolOverrides),
   lastVisitedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
@@ -2797,6 +2809,8 @@ export const OrchestrationV2ThreadShellPatch = Schema.Struct({
   activeOrderAt: OrchestrationV2ThreadShell.fields.activeOrderAt,
   tags: OrchestrationV2ThreadShell.fields.tags,
   group: OrchestrationV2ThreadShell.fields.group,
+  captain: OrchestrationV2ThreadShell.fields.captain,
+  launchedBy: OrchestrationV2ThreadShell.fields.launchedBy,
   toolOverrides: OrchestrationV2ThreadShell.fields.toolOverrides,
   lastVisitedAt: OrchestrationV2ThreadShell.fields.lastVisitedAt,
   opens: OrchestrationV2ThreadShell.fields.opens,
@@ -3840,6 +3854,13 @@ export const OrchestrationV2Command = Schema.Union([
     threadId: ThreadId,
     group: Schema.NullOr(ThreadGroup),
     expectedGroup: Schema.optional(Schema.NullOr(ThreadGroup)),
+  }),
+  Schema.Struct({
+    /** Makes the thread a Captain (object) or returns it to the thread list (null). */
+    type: Schema.Literal("thread.captain.set"),
+    commandId: CommandId,
+    threadId: ThreadId,
+    captain: Schema.NullOr(ThreadCaptain),
   }),
   Schema.Struct({
     /** Replaces the thread's tool switches; the next turn starts a session with them. */

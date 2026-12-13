@@ -3,6 +3,7 @@ import { EnvironmentId, ProjectId, ProviderInstanceId, ThreadId } from "@t3tools
 import type { Thread } from "../types";
 import { makeThreadFixture } from "../test-fixtures";
 import {
+  buildRootGroups,
   buildProjectActionItems,
   buildThreadActionItems,
   filterCommandPaletteGroups,
@@ -370,5 +371,32 @@ describe("command palette search return", () => {
     state = reduceCommandPaletteSearchState(state, { type: "back" });
     expect(state.query).toBe(">new thread");
     expect(state.views).toHaveLength(0);
+  });
+});
+
+describe("buildRootGroups", () => {
+  const item = (value: string) => ({
+    kind: "action" as const,
+    value,
+    title: value,
+    searchTerms: [value],
+    icon: null,
+    run: async () => {},
+  });
+
+  it("puts Capy's Go to pages between the actions and the recent threads", () => {
+    const groups = buildRootGroups({
+      actionItems: [item("action:new-captain")],
+      navigationItems: [item("navigate:issues")],
+      recentThreadItems: [item("thread:1")],
+    });
+    expect(groups.map((group) => [group.value, group.label])).toEqual([
+      ["actions", "Actions"],
+      ["navigation", "Go to"],
+      ["recent-threads", "Recent Threads"],
+    ]);
+    expect(
+      buildRootGroups({ actionItems: [], navigationItems: [], recentThreadItems: [] }),
+    ).toEqual([]);
   });
 });

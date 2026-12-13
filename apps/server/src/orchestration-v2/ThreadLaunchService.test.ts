@@ -575,6 +575,29 @@ it.effect("runs a thread-bound automation on the provider the thread uses now", 
   }).pipe(Effect.provide(Layer.mergeAll(harness.layer, layerScheduledTasks)));
 });
 
+it.effect("records the thread whose agent launched a thread", () => {
+  const harness = makeHarness({ runSetup: () => Effect.never });
+  return Effect.gen(function* () {
+    const launches = yield* ThreadLaunch.ThreadLaunchService;
+    const threads = yield* ThreadManagement.ThreadManagementService;
+    const captainId = ThreadId.make("thread:captain");
+    const base = launchInput({ command: "command:crew", thread: "thread:crew", message: "Fix" });
+    const launched = yield* launches.launch({
+      ...base,
+      initialMessage: { ...base.initialMessage!, senderThreadId: captainId },
+      createdBy: "agent",
+      creationSource: "mcp",
+    });
+    const shell = yield* threads.getThreadShell(launched.threadId);
+    assert.equal(shell?.launchedBy, captainId);
+    // A person's launch names no launcher.
+    const own = yield* launches.launch(
+      launchInput({ command: "command:own", thread: "thread:own", message: "Hi" }),
+    );
+    assert.isUndefined((yield* threads.getThreadShell(own.threadId))?.launchedBy);
+  }).pipe(Effect.provide(harness.layer));
+});
+
 it.effect("retains automation and sender attribution while a message waits in the queue", () => {
   const harness = makeHarness({ runSetup: () => Effect.never });
   return Effect.gen(function* () {

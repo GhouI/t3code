@@ -624,6 +624,41 @@ describe("sidebar thread click", () => {
   });
 });
 
+describe("sidebar Captains", () => {
+  it("lists a Captain in its own section and keeps it and its crew out of Threads", async () => {
+    const activeProject = project("active");
+    const [captainBase, crewBase, plain] = [0, 1, 2].map((index) =>
+      threadShell(activeProject.id, index),
+    );
+    const captain = {
+      ...captainBase!,
+      source: { ...captainBase!.source, captain: { name: "Luka", avatar: 3 } },
+    };
+    const crew = {
+      ...crewBase!,
+      source: { ...crewBase!.source, launchedBy: captain.id },
+    };
+    vi.mocked(useProjects).mockReturnValue([activeProject]);
+    vi.mocked(useQuietThreadShells).mockReturnValue([captain, crew, plain!]);
+    vi.mocked(useThreadRouteTarget).mockReturnValue(null);
+    await using _screen = await render(
+      <SidebarProvider>
+        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+      </SidebarProvider>,
+      { router: "/" },
+    );
+
+    const rows = () =>
+      Array.from(document.querySelectorAll("[data-thread-item]"), (row) =>
+        row.getAttribute("data-thread-item"),
+      );
+    await expect.poll(rows).toEqual([`local:${plain!.id}`]);
+    const captainRow = document.querySelector(`[data-captain-row="local:${captain.id}"]`);
+    expect(captainRow?.textContent).toContain("Luka");
+    expect(captainRow?.textContent).toContain("1 crew");
+  });
+});
+
 describe("sidebar settled pagination", () => {
   it("retries a failed page without revealing another one", async () => {
     // Threads below `loaded` are listed; a page past them fails while `failing` is set.
@@ -728,13 +763,13 @@ describe("sidebar thread card layout", () => {
   const RUNNING_TERMINALS = ["term-1"];
   // Heights per thread state, in the order above, including the li's py-0.5.
   it.each([
-    { name: "default", layout: {}, heights: [82, 82, 82, 82, 82] },
+    { name: "default", layout: {}, heights: [58, 58, 58, 58, 58] },
     // Heights are measured back at the 16px default, so the card must scale with its contents.
     {
       name: "default, 20px interface font",
       layout: {},
       fontSize: 20,
-      heights: [82, 82, 82, 82, 82],
+      heights: [58, 58, 58, 58, 58],
     },
     {
       name: "everything on one line",
@@ -852,7 +887,15 @@ describe("sidebar thread card layout", () => {
       layout: {
         top: ["projectIcon", "projectName", "spacer"],
         middle: ["title"],
-        bottom: ["branch", "spacer", "terminals", "pullRequest", "issues", "agents"],
+        bottom: [
+          "branch",
+          "spacer",
+          "terminals",
+          "pullRequest",
+          "issues",
+          "agents",
+          "environment:wide",
+        ],
         hidden: ["time"],
       },
       heights: [82, 82, 82, 82, 82],
@@ -900,7 +943,7 @@ describe("sidebar thread card layout", () => {
     {
       name: "two environments, wide environment crowding the title's line",
       layout: {
-        top: ["projectIcon", "title", "environment:wide", "spacer", "time"],
+        top: ["projectIcon", "title", "environment:wide", "spacer", "time", "projectName"],
         middle: [],
         bottom: ["branch", "spacer", "pullRequest", "agents"],
       },

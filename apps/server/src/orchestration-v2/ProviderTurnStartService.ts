@@ -76,6 +76,7 @@ import {
   withInlineContext,
 } from "./ContextHandoffDelivery.ts";
 import { isProviderCommand, outputInstructions } from "./runOutput.ts";
+import { agentMemoryNoteForThread } from "../drive/agentMemory.ts";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as ProjectionStore from "./ProjectionStore.ts";
@@ -457,6 +458,8 @@ export const layer: Layer.Layer<
     const idAllocator = yield* IdAllocator.IdAllocatorV2;
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
+    const serverConfig = yield* ServerConfig.ServerConfig;
+    const serverSettings = yield* ServerSettings.ServerSettingsService;
     const projects = yield* ProjectService.ProjectService;
     const setupScripts = yield* ProjectSetupScriptRunner.ProjectSetupScriptRunner;
     const providerAuth = yield* ProviderAuthService.ProviderAuthService;
@@ -1545,7 +1548,42 @@ export const layer: Layer.Layer<
                 { subagentRunIds: stoppedRunIds },
               )).subagents,
             });
+      // The first prompt on a provider thread carries the user's Memory, as inline context.
+      const memoryNote =
+        slashCommand ||
+        isProviderCommand(providerMessage) ||
+        compactionMessageIds().has(run.userMessageId) ||
+        projection.runs.some(
+          (source) =>
+            source.ordinal < run.ordinal &&
+            source.providerThreadId === run.providerThreadId &&
+            source.startedAt !== null,
+        ) ||
+        !(yield* serverSettings.getSettings.pipe(
+          Effect.map((settings) => settings.shareMemoriesWithAgents),
+          Effect.orElseSucceed(() => false),
+        ))
+          ? ""
+          : yield* agentMemoryNoteForThread({
+              stateDir: serverConfig.stateDir,
+              projectId: projection.thread.projectId,
+              threadIds: [
+                projection.thread.id,
+                ...(projection.thread.launchedBy == null ? [] : [projection.thread.launchedBy]),
+                ...(projection.thread.lineage.parentThreadId === null
+                  ? []
+                  : [projection.thread.lineage.parentThreadId]),
+                projection.thread.lineage.rootThreadId,
+              ],
+            }).pipe(
+              Effect.provideService(FileSystem.FileSystem, fileSystem),
+              Effect.provideService(Path.Path, path),
+              Effect.catchCause((cause) =>
+                Effect.logWarning("Failed to read agent memories", { cause }).pipe(Effect.as("")),
+              ),
+            );
       const restartNote = [
+        memoryNote,
         !compactionMessageIds().has(run.userMessageId) &&
         previousTurnInterruptedOnFailure({ run, runs: projection.runs, providerTurns })
           ? SERVER_FAILURE_INTERRUPT_NOTE

@@ -54,6 +54,7 @@ import {
   revertThreadCheckpoint,
   setThreadInteractionMode,
   setThreadRuntimeMode,
+  setThreadCaptain,
   setThreadGroup,
   setThreadToolOverrides,
   pinThread,
@@ -433,6 +434,12 @@ export function createThreadEnvironmentAtoms<R, E>(
     setGroup: createEnvironmentCommand(runtime, {
       label: "environment-data:commands:thread:set-group",
       execute: setThreadGroup,
+      scheduler,
+      concurrency,
+    }),
+    setCaptain: createEnvironmentCommand(runtime, {
+      label: "environment-data:commands:thread:set-captain",
+      execute: setThreadCaptain,
       scheduler,
       concurrency,
     }),

@@ -35,6 +35,8 @@ const RIGHT_PANEL_KINDS = [
   "thread",
   "linked-thread",
   "workflow-run",
+  "overview",
+  "issues",
 ] as const;
 export type RightPanelKind = (typeof RIGHT_PANEL_KINDS)[number];
 
@@ -95,6 +97,10 @@ export type RightPanelSurface =
     }
   | { id: "pull-requests"; kind: "pull-requests" }
   | { id: "subagents"; kind: "subagents" }
+  /** The thread at a glance: its pull requests, issues and drive files. */
+  | { id: "overview"; kind: "overview" }
+  /** The thread's linked issues. */
+  | { id: "issues"; kind: "issues" }
   /**
    * An issue opened in the issues list's shared panel, or beside a thread. Like `pull-request`,
    * the reference lives in the id so several issues can stay open as peer tabs.
@@ -145,7 +151,7 @@ export function decodeThreadSurface(surface: object): ThreadSurface | null {
 }
 
 const RIGHT_PANEL_STORAGE_KEY = "t3code:right-panel-state:v2";
-const RIGHT_PANEL_STORAGE_VERSION = 17;
+const RIGHT_PANEL_STORAGE_VERSION = 18;
 
 export const PULL_REQUESTS_PANEL_REF = scopeThreadRef(
   EnvironmentId.make("pull-requests-panel"),
@@ -167,10 +173,29 @@ const isPullRequestsPanelKey = (threadKey: string) =>
   threadKey.endsWith(":issues-panel") ||
   threadKey.endsWith(":workflows-panel");
 
+/**
+ * A second tab group stacked under the first. Its tabs stay in `surfaces`; `surfaceIds` names
+ * the ones shown below. While `focused`, tabs the user opens land in it.
+ */
+interface RightPanelSplit {
+  surfaceIds: string[];
+  activeSurfaceId: string;
+  /** The top group's share of the height, 0.2 to 0.8. */
+  ratio: number;
+  focused?: true;
+}
+
+const DEFAULT_SPLIT_RATIO = 0.5;
+const clampSplitRatio = (ratio: number) =>
+  Number.isFinite(ratio) ? Math.min(0.8, Math.max(0.2, ratio)) : DEFAULT_SPLIT_RATIO;
+
 export interface ThreadRightPanelState {
   isOpen: boolean;
   activeSurfaceId: string | null;
   surfaces: RightPanelSurface[];
+  split?: RightPanelSplit;
+  /** Set once Overview was opened by default, so closing it is not undone on the next visit. */
+  overviewOffered?: true;
   dismissedDeviceSurfaceIds?: string[];
   maximized?: true;
   proactiveDiffTurnId?: RunId;
@@ -280,6 +305,14 @@ interface RightPanelStoreState {
   /** Agent-driven activation. Not a user action, so it does not move keyboard focus. */
   revealSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
   closeSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
+  /** Moves a tab into the lower tab group, making one when there is none. */
+  splitDown: (ref: ScopedThreadRef, surfaceId: string) => void;
+  /** Moves a lower tab back up; the split closes with its last tab. */
+  moveToTopGroup: (ref: ScopedThreadRef, surfaceId: string) => void;
+  unsplit: (ref: ScopedThreadRef) => void;
+  setSplitRatio: (ref: ScopedThreadRef, ratio: number) => void;
+  /** Opens Overview once per thread, as the panel's first tab. */
+  offerOverview: (ref: ScopedThreadRef) => void;
   closeSurfaces: (ref: ScopedThreadRef, surfaceIds: readonly string[]) => void;
   closeOtherSurfaces: (ref: ScopedThreadRef, surfaceId: string) => void;
   closeSurfacesToRight: (ref: ScopedThreadRef, surfaceId: string) => void;
@@ -360,6 +393,10 @@ const singletonSurface = (
       return { id: "subagents", kind };
     case "device":
       return { id: "device", kind };
+    case "overview":
+      return { id: "overview", kind };
+    case "issues":
+      return { id: "issues", kind };
   }
 };
 
@@ -520,17 +557,89 @@ const upsertSurface = (
   activeSurfaceId: activate ? surface.id : current.activeSurfaceId,
 });
 
+const withoutSplit = (state: ThreadRightPanelState): ThreadRightPanelState => {
+  const { split: _split, ...rest } = state;
+  return rest;
+};
+
+/**
+ * Keeps the lower group consistent after any change: drops closed tabs, takes tabs opened while
+ * it has focus, and keeps each group's active tab inside it. A split with one empty side closes.
+ */
+function normalizeSplit(
+  current: ThreadRightPanelState,
+  next: ThreadRightPanelState,
+): ThreadRightPanelState {
+  const split = next.split;
+  if (split === undefined) return next;
+  const ids = new Set<string>(next.surfaces.map((surface) => surface.id));
+  const previousIds = new Set(current.surfaces.map((surface) => surface.id));
+  const kept = split.surfaceIds.filter((id) => ids.has(id));
+  const added = split.focused
+    ? next.surfaces.flatMap((surface) =>
+        previousIds.has(surface.id) || kept.includes(surface.id) ? [] : [surface.id],
+      )
+    : [];
+  const bottomIds = [...kept, ...added];
+  const bottom = new Set(bottomIds);
+  const topIds = next.surfaces.flatMap((surface) => (bottom.has(surface.id) ? [] : [surface.id]));
+  const activeInBottom = next.activeSurfaceId !== null && bottom.has(next.activeSurfaceId);
+  const bottomActive = activeInBottom
+    ? next.activeSurfaceId!
+    : bottom.has(split.activeSurfaceId)
+      ? split.activeSurfaceId
+      : bottomIds[0];
+  if (bottomActive === undefined) return withoutSplit(next);
+  if (topIds.length === 0) return { ...withoutSplit(next), activeSurfaceId: bottomActive };
+  const nearestTop = () => {
+    const index = next.surfaces.findIndex((surface) => surface.id === next.activeSurfaceId);
+    const before = next.surfaces
+      .slice(0, Math.max(index, 0))
+      .findLast((surface) => !bottom.has(surface.id));
+    return before?.id ?? topIds[0]!;
+  };
+  const topActive =
+    next.activeSurfaceId !== null && !activeInBottom && ids.has(next.activeSurfaceId)
+      ? next.activeSurfaceId
+      : current.activeSurfaceId !== null &&
+          ids.has(current.activeSurfaceId) &&
+          !bottom.has(current.activeSurfaceId)
+        ? current.activeSurfaceId
+        : nearestTop();
+  const focused = activeInBottom ? true : split.focused;
+  if (
+    bottomIds.length === split.surfaceIds.length &&
+    bottomIds.every((id, index) => split.surfaceIds[index] === id) &&
+    bottomActive === split.activeSurfaceId &&
+    topActive === next.activeSurfaceId &&
+    focused === split.focused
+  ) {
+    return next;
+  }
+  return {
+    ...next,
+    activeSurfaceId: topActive,
+    split: {
+      surfaceIds: bottomIds,
+      activeSurfaceId: bottomActive,
+      ratio: split.ratio,
+      ...(focused ? { focused: true as const } : {}),
+    },
+  };
+}
+
 const updateThreadStateMap = (
   byThreadKey: Record<string, ThreadRightPanelState>,
   threadKey: string,
   updater: (current: ThreadRightPanelState) => ThreadRightPanelState,
 ): Record<string, ThreadRightPanelState> => {
   const current = byThreadKey[threadKey] ?? EMPTY_THREAD_STATE;
-  const next = updater(current);
+  const next = normalizeSplit(current, updater(current));
   if (
     !next.isOpen &&
     next.activeSurfaceId === null &&
     next.surfaces.length === 0 &&
+    !next.overviewOffered &&
     !next.dismissedDeviceSurfaceIds?.length &&
     next.proactiveDiffTurnId === undefined &&
     next.proactiveSubagentsKey === undefined &&
@@ -724,10 +833,17 @@ const withoutTerminal = (
   };
 };
 
-const activated = (current: ThreadRightPanelState, surfaceId: string): ThreadRightPanelState =>
-  current.surfaces.some((surface) => surface.id === surfaceId)
-    ? { ...current, isOpen: true, activeSurfaceId: surfaceId }
-    : current;
+const activated = (current: ThreadRightPanelState, surfaceId: string): ThreadRightPanelState => {
+  if (!current.surfaces.some((surface) => surface.id === surfaceId)) return current;
+  const next = { ...current, isOpen: true, activeSurfaceId: surfaceId };
+  const split = current.split;
+  // Activating a top tab moves focus back up; a lower one is caught by normalizeSplit.
+  if (split?.focused && !split.surfaceIds.includes(surfaceId)) {
+    const { focused: _focused, ...rest } = split;
+    return { ...next, split: rest };
+  }
+  return next;
+};
 
 const closeAction = (
   state: RightPanelStoreState,
@@ -738,6 +854,37 @@ const closeAction = (
 function normalizeRevealLine(line: number | undefined): number | null {
   if (line === undefined || !Number.isFinite(line)) return null;
   return Math.max(1, Math.trunc(line));
+}
+
+/** A saved split, kept only while it still names tabs on both sides. */
+function decodeSplit(
+  saved: unknown,
+  surfaces: readonly RightPanelSurface[],
+  activeSurfaceId: string | null,
+): { split?: RightPanelSplit } {
+  if (!saved || typeof saved !== "object") return {};
+  const {
+    surfaceIds,
+    activeSurfaceId: savedActive,
+    ratio,
+    focused,
+  } = saved as Record<string, unknown>;
+  if (!Array.isArray(surfaceIds)) return {};
+  const known = new Set<string>(surfaces.map((surface) => surface.id));
+  const ids = [
+    ...new Set(surfaceIds.filter((id): id is string => typeof id === "string" && known.has(id))),
+  ];
+  if (ids.length === 0 || ids.length >= surfaces.length) return {};
+  if (activeSurfaceId !== null && ids.includes(activeSurfaceId)) return {};
+  return {
+    split: {
+      surfaceIds: ids,
+      activeSurfaceId:
+        typeof savedActive === "string" && ids.includes(savedActive) ? savedActive : ids[0]!,
+      ratio: typeof ratio === "number" ? clampSplitRatio(ratio) : DEFAULT_SPLIT_RATIO,
+      ...(focused === true ? { focused: true as const } : {}),
+    },
+  };
 }
 
 export function migratePersistedRightPanelState(persistedState: unknown): {
@@ -847,6 +994,9 @@ export function migratePersistedRightPanelState(persistedState: unknown): {
                         }),
                       ];
                     }
+                    if (surface.kind === "overview" || surface.kind === "issues") {
+                      return surface.id === surface.kind ? [singletonSurface(surface.kind)] : [];
+                    }
                     if (surface.kind !== "terminal") return [surface];
                     if (
                       !("resourceId" in surface) ||
@@ -948,6 +1098,10 @@ export function migratePersistedRightPanelState(persistedState: unknown): {
                       }
                     : {}),
                   ...(validThreadState?.maximized === true ? { maximized: true as const } : {}),
+                  ...(validThreadState?.overviewOffered === true
+                    ? { overviewOffered: true as const }
+                    : {}),
+                  ...decodeSplit(validThreadState?.split, surfaces, activeSurfaceId),
                 },
               ];
             }),
@@ -1424,6 +1578,71 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
           automaticUpdate(state, scopedThreadKey(ref), (current) => activated(current, surfaceId)),
         ),
       closeSurface: (ref, surfaceId) => get().closeSurfaces(ref, [surfaceId]),
+      splitDown: (ref, surfaceId) =>
+        set((state) =>
+          userAction(state, scopedThreadKey(ref), (current) => {
+            const bottomIds = current.split?.surfaceIds ?? [];
+            if (bottomIds.includes(surfaceId)) return current;
+            if (!current.surfaces.some((surface) => surface.id === surfaceId)) return current;
+            const topCount = current.surfaces.length - bottomIds.length;
+            if (topCount < 2) return current;
+            return {
+              ...current,
+              isOpen: true,
+              split: {
+                surfaceIds: [...bottomIds, surfaceId],
+                activeSurfaceId: surfaceId,
+                ratio: current.split?.ratio ?? DEFAULT_SPLIT_RATIO,
+                focused: true,
+              },
+            };
+          }),
+        ),
+      moveToTopGroup: (ref, surfaceId) =>
+        set((state) =>
+          userAction(state, scopedThreadKey(ref), (current) => {
+            const split = current.split;
+            if (!split?.surfaceIds.includes(surfaceId)) return current;
+            const { focused: _focused, ...rest } = split;
+            return {
+              ...current,
+              activeSurfaceId: surfaceId,
+              split: { ...rest, surfaceIds: split.surfaceIds.filter((id) => id !== surfaceId) },
+            };
+          }),
+        ),
+      unsplit: (ref) =>
+        set((state) =>
+          userAction(state, scopedThreadKey(ref), (current) =>
+            current.split === undefined ? current : withoutSplit(current),
+          ),
+        ),
+      setSplitRatio: (ref, ratio) =>
+        set((state) =>
+          updateThread(state, scopedThreadKey(ref), (current) => {
+            const split = current.split;
+            const next = clampSplitRatio(ratio);
+            if (split === undefined || split.ratio === next) return current;
+            return { ...current, split: { ...split, ratio: next } };
+          }),
+        ),
+      offerOverview: (ref) =>
+        set((state) => {
+          const current = selectThreadRightPanelState(state.byThreadKey, ref);
+          if (current.overviewOffered) return state;
+          return automaticUpdate(state, scopedThreadKey(ref), (thread) => {
+            const fresh = thread.surfaces.length === 0;
+            const surfaces = thread.surfaces.some((surface) => surface.kind === "overview")
+              ? thread.surfaces
+              : [singletonSurface("overview"), ...thread.surfaces];
+            return {
+              ...thread,
+              surfaces,
+              overviewOffered: true,
+              ...(fresh ? { isOpen: true, activeSurfaceId: "overview" } : {}),
+            };
+          });
+        }),
       closeSurfaces: (ref, surfaceIds) => {
         const closing = new Set(surfaceIds);
         set((state) =>

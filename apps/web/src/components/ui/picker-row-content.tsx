@@ -27,7 +27,7 @@ export function PickerRowContent({
       <span
         className={cn(
           "col-start-2 flex min-w-0 items-center gap-1.5",
-          variant === "palette" && "text-sm text-foreground",
+          variant === "palette" && "text-ui text-foreground",
         )}
       >
         {title}

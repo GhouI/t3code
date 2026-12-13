@@ -24,6 +24,9 @@ import {
 import { useRouter } from "@tanstack/react-router";
 import { msg } from "gt-react";
 
+import { setThreadCaptain } from "../capy/captains";
+import { captainOf } from "../capy/captains.logic";
+import { openCaptainDialog } from "../capy/captainsStore";
 import { pickSnoozePreset, resolveSnoozePresets } from "../components/Sidebar.snooze";
 import {
   buildThreadActionMenuItems,
@@ -155,6 +158,9 @@ export function useThreadActionMenu(input: {
       canFind: onFind !== undefined,
       canRename: onStartRename !== undefined,
       ...(groups ? { grouped: !!thread.group, groups } : {}),
+      ...(thread.lineage.relationshipToParent === "subagent"
+        ? {}
+        : { isCaptain: captainOf(thread) !== null }),
       branch: thread.branch ?? null,
       isPinned: thread.pinnedAt != null,
       isSettled: supports.settlement && thread.settledOverride === "settled",
@@ -229,6 +235,12 @@ export function useThreadActionMenu(input: {
           return;
         case "ungroup":
           void setThreadGroups(ungrouped([thread]));
+          return;
+        case "make-captain":
+          openCaptainDialog({ mode: "promote", ref: threadRef });
+          return;
+        case "unmake-captain":
+          void setThreadCaptain(threadRef, null);
           return;
         case "find":
           onFind?.(threadRef);

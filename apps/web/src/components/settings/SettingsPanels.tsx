@@ -605,6 +605,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.proactivePanelsEnabled !== DEFAULT_UNIFIED_SETTINGS.proactivePanelsEnabled
       ? [gt`Open subagents, pull requests, and changes panels proactively`]
       : []),
+    ...(settings.openOverviewByDefault !== DEFAULT_UNIFIED_SETTINGS.openOverviewByDefault
+      ? [gt`Open Overview by default`]
+      : []),
     ...(settings.showSkillsInSlashMenu !== DEFAULT_UNIFIED_SETTINGS.showSkillsInSlashMenu
       ? [gt`Show skills in slash menu`]
       : []),
@@ -674,6 +677,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...getChangedBrowserSettingLabels(settings, messages),
     ...(settings.enableAgentBrowserAccess !== DEFAULT_UNIFIED_SETTINGS.enableAgentBrowserAccess
       ? [gt`Agent browser access`]
+      : []),
+    ...(settings.shareMemoriesWithAgents !== DEFAULT_UNIFIED_SETTINGS.shareMemoriesWithAgents
+      ? [gt`Share memories with agents`]
       : []),
   ];
 
@@ -747,6 +753,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       diffIgnoreWhitespace: DEFAULT_UNIFIED_SETTINGS.diffIgnoreWhitespace,
       diffLayout: DEFAULT_UNIFIED_SETTINGS.diffLayout,
       proactivePanelsEnabled: DEFAULT_UNIFIED_SETTINGS.proactivePanelsEnabled,
+      openOverviewByDefault: DEFAULT_UNIFIED_SETTINGS.openOverviewByDefault,
       showSkillsInSlashMenu: DEFAULT_UNIFIED_SETTINGS.showSkillsInSlashMenu,
       composerRichTextEnabled: DEFAULT_UNIFIED_SETTINGS.composerRichTextEnabled,
       sendShortcut: DEFAULT_UNIFIED_SETTINGS.sendShortcut,
@@ -809,6 +816,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       browserAutoShowFloatingPreview: DEFAULT_UNIFIED_SETTINGS.browserAutoShowFloatingPreview,
       pullRequestLinksOpenInApp: DEFAULT_UNIFIED_SETTINGS.pullRequestLinksOpenInApp,
       enableAgentBrowserAccess: DEFAULT_UNIFIED_SETTINGS.enableAgentBrowserAccess,
+      shareMemoriesWithAgents: DEFAULT_UNIFIED_SETTINGS.shareMemoriesWithAgents,
     });
     setHiddenNavigationEntries([]);
     onRestored?.();
@@ -1510,6 +1518,38 @@ export function ChatSettingsPanel() {
         />
       </SettingsSection>
 
+      <SettingsSection id="memory" title={gt`Memory`}>
+        <SettingsRow
+          serverScoped
+          settingKeys={["shareMemoriesWithAgents"]}
+          {...setting("share-memories-with-agents")}
+          description={gt`Start each thread with the memories that apply to it: the ones kept everywhere, its project's, and its Captain's. Agents can also save new memories.`}
+          resetAction={
+            settings.shareMemoriesWithAgents !==
+            DEFAULT_UNIFIED_SETTINGS.shareMemoriesWithAgents ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset share memories with agents to default`}
+                onClick={() =>
+                  updateSettings({
+                    shareMemoriesWithAgents: DEFAULT_UNIFIED_SETTINGS.shareMemoriesWithAgents,
+                  })
+                }
+              />
+            ) : null
+          }
+          control={
+            <ScopedSwitch
+              settingKeys={["shareMemoriesWithAgents"]}
+              checked={settings.shareMemoriesWithAgents}
+              onCheckedChange={(checked) =>
+                updateSettings({ shareMemoriesWithAgents: Boolean(checked) })
+              }
+              aria-label={gt`Share memories with agents`}
+            />
+          }
+        />
+      </SettingsSection>
+
       <SettingsSection id="activity" title={gt`Activity`}>
         <ToolCallVisibilityRow />
       </SettingsSection>
@@ -1868,6 +1908,31 @@ export function DiffsSettingsPanel() {
                 updateSettings({ proactivePanelsEnabled: Boolean(checked) })
               }
               aria-label={gt`Open subagents, pull requests, and changes panels proactively`}
+            />
+          }
+        />
+        <SettingsRow
+          {...setting("open-overview-by-default")}
+          description={gt`Show a thread's pull requests, issues and drive files in the side panel the first time you open it.`}
+          resetAction={
+            settings.openOverviewByDefault !== DEFAULT_UNIFIED_SETTINGS.openOverviewByDefault ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset Open Overview by default to default`}
+                onClick={() =>
+                  updateSettings({
+                    openOverviewByDefault: DEFAULT_UNIFIED_SETTINGS.openOverviewByDefault,
+                  })
+                }
+              />
+            ) : null
+          }
+          control={
+            <Switch
+              checked={settings.openOverviewByDefault}
+              onCheckedChange={(checked) =>
+                updateSettings({ openOverviewByDefault: Boolean(checked) })
+              }
+              aria-label={gt`Open Overview by default`}
             />
           }
         />

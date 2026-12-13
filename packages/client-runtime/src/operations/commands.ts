@@ -27,6 +27,7 @@ import {
   type RunId,
   type RuntimeMode,
   type RuntimeRequestId,
+  type ThreadCaptain,
   type ThreadGroup,
   type ThreadId,
   type ThreadToolOverrides,
@@ -175,6 +176,10 @@ export interface SetThreadInteractionModeInput extends ThreadCommandInput {
 
 export interface SetThreadToolOverridesInput extends ThreadCommandInput {
   readonly toolOverrides: ThreadToolOverrides;
+}
+
+export interface SetThreadCaptainInput extends ThreadCommandInput {
+  readonly captain: ThreadCaptain | null;
 }
 
 export interface SetThreadGroupInput extends ThreadCommandInput {
@@ -855,6 +860,17 @@ export const setThreadGroup = Effect.fn("EnvironmentCommands.setThreadGroup")(fu
     threadId: input.threadId,
     group: input.group,
     ...(input.expectedGroup === undefined ? {} : { expectedGroup: input.expectedGroup }),
+  });
+});
+
+export const setThreadCaptain = Effect.fn("EnvironmentCommands.setThreadCaptain")(function* (
+  input: SetThreadCaptainInput,
+) {
+  return yield* dispatch({
+    type: "thread.captain.set",
+    commandId: yield* allocateCommandId(input),
+    threadId: input.threadId,
+    captain: input.captain,
   });
 });
 

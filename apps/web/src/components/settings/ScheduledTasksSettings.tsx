@@ -1286,7 +1286,7 @@ function DeliveryBlock({ title, children }: { title: string; children: ReactNode
   );
 }
 
-function WebhookEndpointField({
+export function WebhookEndpointField({
   environmentId,
   task,
 }: {
@@ -1392,7 +1392,7 @@ function WebhookDeliveryMode({ environmentId }: { readonly environmentId: Enviro
   );
 }
 
-function ScheduledTaskEditorDialog({
+export function ScheduledTaskEditorDialog({
   initialEnvironmentId,
   task,
   template,
