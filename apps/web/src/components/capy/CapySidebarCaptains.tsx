@@ -211,23 +211,25 @@ function NewCaptainDialog({
     const trimmed = name.trim();
     if (!trimmed || !defaultProjectRef) return;
     setBusy(true);
-    try {
-      const started = await handleNewThread(defaultProjectRef, { prompt: captainBrief(trimmed) });
-      if (started) {
-        const ref = scopeThreadRef(defaultProjectRef.environmentId, started.threadId);
-        promote(scopedThreadKey(ref), {
-          environmentId: ref.environmentId,
-          threadId: ref.threadId,
-          draftId: started.draftId,
-          name: trimmed,
-          avatar,
-          createdAt: new Date().toISOString(),
-        });
-        onOpenChange(false);
-      }
-    } finally {
-      setBusy(false);
-    }
+    // A promise chain, not try/finally: the React Compiler cannot compile finally blocks.
+    const started = await handleNewThread(defaultProjectRef, {
+      prompt: captainBrief(trimmed),
+    }).catch((error: unknown) => {
+      console.error("Could not start the Captain's thread.", error);
+      return null;
+    });
+    setBusy(false);
+    if (!started) return;
+    const ref = scopeThreadRef(defaultProjectRef.environmentId, started.threadId);
+    promote(scopedThreadKey(ref), {
+      environmentId: ref.environmentId,
+      threadId: ref.threadId,
+      draftId: started.draftId,
+      name: trimmed,
+      avatar,
+      createdAt: new Date().toISOString(),
+    });
+    onOpenChange(false);
   };
 
   return (
