@@ -115,3 +115,25 @@ describe("buildSidebarThreadMenuItems", () => {
     ]);
   });
 });
+
+describe("Captain menu entries", () => {
+  const ids = (items: ReadonlyArray<ContextMenuItem<string>>): string[] =>
+    items.flatMap((item) => [item.id, ...ids(item.children ?? [])]);
+
+  it("offers Make Captain or Return to threads only where Captains are offered", () => {
+    expect(ids(buildThreadActionMenuItems(baseState))).not.toContain("make-captain");
+    expect(ids(buildThreadActionMenuItems({ ...baseState, isCaptain: false }))).toContain(
+      "make-captain",
+    );
+    expect(ids(buildThreadActionMenuItems({ ...baseState, isCaptain: true }))).toContain(
+      "unmake-captain",
+    );
+    const sidebar = buildSidebarThreadMenuItems({
+      ...baseState,
+      isCaptain: false,
+      supports: { settlement: true, snooze: true, pinning: true, titleRegeneration: true },
+      confirmsDelete: false,
+    });
+    expect(ids(sidebar)).toContain("make-captain");
+  });
+});

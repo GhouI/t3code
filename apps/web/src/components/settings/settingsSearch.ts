@@ -895,6 +895,12 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "open-overview-by-default",
+    title: msg("Open Overview by default"),
+    to: "/settings/diffs",
+    searchTerms: [msg("overview panel pane pull requests issues drive right panel thread")],
+  },
+  {
     id: "skills-in-slash-menu",
     title: msg("Show skills in slash menu"),
     to: "/settings/chat",
@@ -950,6 +956,13 @@ const SETTINGS_SEARCH_ITEMS = [
         "resume running active interrupted work restart reboot machine crash desktop update automatically",
       ),
     ],
+  },
+  {
+    id: "share-memories-with-agents",
+    title: msg("Share memories with agents"),
+    to: "/settings/chat",
+    scope: "environment-defaults",
+    searchTerms: [msg("memory memories remember notes preferences rules context instructions")],
   },
   {
     id: "keep-awake-while-agents-work",

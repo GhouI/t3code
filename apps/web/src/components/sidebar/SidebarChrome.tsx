@@ -1,6 +1,15 @@
-import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
-import type { ReactNode } from "react";
-import { T, useGT } from "gt-react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  BrainIcon,
+  ChartNoAxesColumnIcon,
+  SettingsIcon,
+  UserRoundIcon,
+} from "lucide-react";
+import { CAPY_FOOTER_PAGES, CAPY_PAGE_INFO, useCapyPageLabel } from "../../capy/capyPages";
+import type { CapyPage } from "../../capy/windowTabsStore";
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { useGT } from "gt-react";
 import { memo } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 
@@ -28,20 +37,16 @@ import { Button } from "../ui/button";
 import {
   SidebarFooter,
   SidebarMenu,
-  SidebarMenuButton,
   SidebarMenuItem,
   SidebarTrigger,
   useSidebarMobile,
 } from "../ui/sidebar";
 import { readPullRequestListPreferences } from "../pullRequest/pullRequestListPreferences";
 import { readIssueListPreferences } from "../issue/issueListPreferences";
-import { IssueGlyph } from "../issue/issuePresentation";
-import { isSidebarUtilityPage, useNavigateToMainApp } from "./mainAppLocation";
 import { SidebarThreadUndoNotice } from "./SidebarThreadUndoNotice";
 import { SidebarHostPressureWarning } from "./SidebarHostPressureWarning";
 import { SidebarProviderUpdatePill } from "./SidebarProviderUpdatePill";
 import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUpdatePill";
-import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -203,121 +208,109 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   );
 }
 
-function SidebarUtilityItem({
-  icon,
-  label,
-  onClick,
-}: {
-  icon: ReactNode;
-  label: string;
-  onClick: () => void;
-}) {
-  return (
-    <SidebarMenuItem className="shrink-0">
-      <SharedTooltipTrigger
-        render={
-          <SidebarMenuButton aria-label={label} onClick={onClick} size="icon">
-            {icon}
-          </SidebarMenuButton>
-        }
-        label={label}
-      />
-    </SidebarMenuItem>
-  );
-}
-
 const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const navigate = useNavigate();
-  const navigateToMainApp = useNavigateToMainApp();
   const gt = useGT();
   const { isMobile, setOpenMobile } = useSidebarMobile();
-  const isOnUtilityPage = useLocation({
-    select: (location) => isSidebarUtilityPage(location.pathname),
-  });
+  const pathname = useLocation({ select: (location) => location.pathname });
   const pullRequestsSupported = usePullRequestsSupported();
   const issuesSupported = useIssuesSupported();
   const [hiddenEntries] = useHiddenNavigationEntries();
+  const pageLabel = useCapyPageLabel();
   const closeMobileSidebar = () => {
-    if (isMobile) {
-      setOpenMobile(false);
+    if (isMobile) setOpenMobile(false);
+  };
+  const go = (page: CapyPage) => {
+    closeMobileSidebar();
+    if (page === "pull-requests") {
+      void navigate({ to: "/pull-requests", search: readPullRequestListPreferences() });
+      return;
     }
-  };
-  const handlePullRequestsClick = () => {
-    closeMobileSidebar();
-    void navigate({
-      to: "/pull-requests",
-      search: readPullRequestListPreferences(),
-    });
-  };
-  const handleIssuesClick = () => {
-    closeMobileSidebar();
-    void navigate({ to: "/issues", search: readIssueListPreferences() });
-  };
-  const handleSettingsClick = () => {
-    closeMobileSidebar();
-    void navigate({ to: "/settings" });
-  };
-
-  const handleUsageClick = () => {
-    if (isMobile) {
-      setOpenMobile(false);
+    if (page === "issues") {
+      void navigate({ to: "/issues", search: readIssueListPreferences() });
+      return;
     }
-    void navigate({ to: "/usage" });
+    void navigate({ to: CAPY_PAGE_INFO[page].href });
   };
-
-  const handleBackClick = () => {
-    closeMobileSidebar();
-    void navigateToMainApp();
-  };
+  const visiblePages = CAPY_FOOTER_PAGES.filter((page) => {
+    if (page === "pull-requests")
+      return pullRequestsSupported && !hiddenEntries.includes("pullRequests");
+    if (page === "issues") return issuesSupported && !hiddenEntries.includes("issues");
+    return true;
+  });
 
   return (
     <SidebarMenu className="flex-row items-center">
-      {isOnUtilityPage ? (
-        <SidebarMenuItem className="min-w-0 flex-1">
-          <SidebarMenuButton onClick={handleBackClick}>
-            <ArrowLeftIcon />
-            <span>
-              <T>Back</T>
+      <SidebarMenuItem className="shrink-0">
+        <Menu>
+          <MenuTrigger
+            render={
+              <button
+                type="button"
+                aria-label={gt`Account and settings`}
+                className="flex size-7 items-center justify-center rounded-md hover:bg-sidebar-row-hover"
+              />
+            }
+          >
+            <span className="flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              <UserRoundIcon className="size-3.5" />
             </span>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      ) : (
-        <>
-          <SidebarUtilityItem
-            icon={<SettingsIcon />}
-            label={gt`Settings`}
-            onClick={handleSettingsClick}
-          />
-          {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
-            <SidebarUtilityItem
-              icon={<PullRequestGlyph.pullRequest />}
-              label={gt`Pull requests`}
-              onClick={handlePullRequestsClick}
-            />
-          ) : null}
-          {issuesSupported && !hiddenEntries.includes("issues") ? (
-            <SidebarUtilityItem
-              icon={<IssueGlyph.issue />}
-              label={gt({ context: "sidebar link to the list of issues" })`Issues`}
-              onClick={handleIssuesClick}
-            />
-          ) : null}
-          {!hiddenEntries.includes("usage") ? (
-            <SidebarUtilityItem
-              icon={<ChartNoAxesColumnIcon />}
-              label={gt`Usage`}
-              onClick={handleUsageClick}
-            />
-          ) : null}
-        </>
-      )}
-      <SidebarThreadUndoNotice />
-      <SidebarUpdatePill />
+          </MenuTrigger>
+          <MenuPopup align="start" side="top">
+            <MenuItem onClick={() => go("settings")}>
+              <SettingsIcon />
+              {gt`Settings`}
+            </MenuItem>
+            <MenuItem onClick={() => go("memory")}>
+              <BrainIcon />
+              {gt`Memory`}
+            </MenuItem>
+            {!hiddenEntries.includes("usage") ? (
+              <MenuItem onClick={() => go("usage")}>
+                <ChartNoAxesColumnIcon />
+                {gt`Usage`}
+              </MenuItem>
+            ) : null}
+          </MenuPopup>
+        </Menu>
+      </SidebarMenuItem>
+      <li className="flex min-w-0 flex-1 justify-end overflow-hidden" data-capy-footer-nav="">
+        {visiblePages.map((page) => {
+          const info = CAPY_PAGE_INFO[page];
+          const Icon = info.icon;
+          const active =
+            pathname === info.href ||
+            pathname.startsWith(`${info.href}/`) ||
+            (page === "automations" && pathname.startsWith("/workflows"));
+          return (
+            <SharedTooltipTrigger
+              key={page}
+              render={
+                <button
+                  type="button"
+                  aria-label={pageLabel(page)}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => go(page)}
+                  className={cn(
+                    "flex size-7 shrink-0 items-center justify-center rounded-md text-(--sidebar-icon-color) hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                    active && "bg-sidebar-row-active text-sidebar-foreground",
+                  )}
+                />
+              }
+              label={pageLabel(page)}
+            >
+              <Icon className="size-3.5" />
+            </SharedTooltipTrigger>
+          );
+        })}
+      </li>
     </SidebarMenu>
   );
 });
 
 export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
+  // On desktop the update indicator sits at the top right of the window strip instead.
+  const { isMobile } = useSidebarMobile();
   return (
     <SidebarFooter>
       {/* Half the footer's gap: the icon buttons below already have space above their icons. */}
@@ -326,6 +319,10 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
         <SidebarProviderUpdatePill />
         <SidebarUpdateArchitectureWarning />
       </div>
+      <SidebarMenu className="flex-row items-center empty:hidden" data-capy-footer-notices="">
+        <SidebarThreadUndoNotice />
+        {isMobile ? <SidebarUpdatePill /> : null}
+      </SidebarMenu>
       <SidebarUtilityMenu />
     </SidebarFooter>
   );

@@ -42,6 +42,8 @@ import {
 import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
 import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import ThreadSidebar from "./Sidebar";
+import { CapyWindowTabs } from "./capy/CapyWindowTabs";
+import { isCapySidebarPage, registerCapySidebarSlot } from "../capy/sidebarSlot";
 import { SidebarBrandWidthProbe } from "./sidebar/SidebarChrome";
 import { isAppModalPage } from "./sidebar/mainAppLocation";
 import type { SidebarRouteReveal } from "./sidebar/routeReveal";
@@ -443,6 +445,9 @@ export function AppSidebarLayout({
   );
   const routePanelAnimationsActive = panelAnimationsActive && !panelAnimationsSuppressed;
   const isMacosDesktop = isElectron && isMacPlatform(navigator.platform);
+  const sidebarPageMode = useLocation({
+    select: (location) => isCapySidebarPage(location.pathname),
+  });
   const [sidebarWidth, setSidebarWidth] = useState(readInitialThreadSidebarWidth);
   // A clamped drag may not change width, so viewport changes need a separate subscription.
   const viewportWidth = useSyncExternalStore(subscribeToViewportWidth, readViewportWidth);
@@ -477,10 +482,12 @@ export function AppSidebarLayout({
     <PanelAnimationSuppressionProvider value={panelAnimationsSuppressed}>
       <SidebarProvider
         className="h-dvh! min-h-0!"
+        data-capy-shell={showSidebar ? "" : undefined}
         data-panel-animations={routePanelAnimationsActive ? "true" : "false"}
         storageKey="chat_thread_sidebar_open"
         style={sidebarProviderStyle}
       >
+        {showSidebar ? <CapyWindowTabs /> : null}
         {showSidebar ? (
           <>
             <SidebarBrandWidthProbe isElectron={isElectron} onWidthChange={setBrandWidth} />
@@ -503,7 +510,17 @@ export function AppSidebarLayout({
               }}
               style={windowControlsInsetStyle}
             >
-              <ThreadSidebar routeReveal={sidebarRouteReveal} />
+              {/* Settings draws its own section list here; the thread list stays mounted for its shortcuts. */}
+              <div className={sidebarPageMode ? "hidden" : "contents"}>
+                <ThreadSidebar routeReveal={sidebarRouteReveal} />
+              </div>
+              {sidebarPageMode ? (
+                <div
+                  ref={registerCapySidebarSlot}
+                  className="flex min-h-0 flex-1 flex-col"
+                  data-capy-sidebar-slot=""
+                />
+              ) : null}
               <SidebarRail onDoubleClick={resetSidebarWidth} />
             </Sidebar>
           </>

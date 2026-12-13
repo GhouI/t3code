@@ -3,15 +3,15 @@ import type { IssueCandidatesTarget } from "@t3tools/client-runtime/state/issues
 import {
   ISSUE_CANDIDATES_QUERY_MAX_LENGTH,
   type EnvironmentId,
-  type IssueInvolvement,
   type IssueListState,
   type ProjectId,
 } from "@t3tools/contracts";
-import { FolderGit2Icon, LayersIcon, ListFilterIcon, TagIcon, UserIcon } from "lucide-react";
+import { FolderGit2Icon, FunnelIcon, LayersIcon, TagIcon, UserIcon } from "lucide-react";
 import { T, useGT, plural, part } from "gt-react";
 import { useState, type ReactNode } from "react";
 
-import { Button } from "~/components/ui/button";
+import { CapyMenuIconButton } from "~/components/capy/CapyListKit";
+import type { IssueWho } from "./issueListPreferences";
 import {
   Menu,
   MenuCheckboxItem,
@@ -24,7 +24,6 @@ import {
   MenuSub,
   MenuSubPopup,
   MenuSubTrigger,
-  MenuTrigger,
 } from "~/components/ui/menu";
 import { useIssueFilterCandidates } from "~/state/issues";
 import { useDebouncedValue } from "~/state/queries";
@@ -48,9 +47,9 @@ export function IssueFiltersMenu(props: {
   state: IssueListState;
   stateOptions: ReadonlyArray<PullRequestFilterOption<IssueListState>>;
   onState: (state: IssueListState) => void;
-  involvement: IssueInvolvement;
-  involvementOptions: ReadonlyArray<PullRequestFilterOption<IssueInvolvement>>;
-  onInvolvement: (involvement: IssueInvolvement) => void;
+  involvement: IssueWho;
+  involvementOptions: ReadonlyArray<PullRequestFilterOption<IssueWho>>;
+  onInvolvement: (involvement: IssueWho) => void;
   scopes: ReadonlyArray<IssueCandidatesTarget>;
   labels: ReadonlyArray<string>;
   onLabels: (labels: ReadonlyArray<string>) => void;
@@ -59,31 +58,27 @@ export function IssueFiltersMenu(props: {
   projects: ReadonlyArray<ProjectFaviconProject & { readonly id: ProjectId }>;
   hiddenProjects: ReadonlySet<string>;
   onHiddenProjects: (hidden: ReadonlyArray<readonly [EnvironmentId, ProjectId]>) => void;
+  /** The tracker host, offered once the workspace reads more than one. */
+  host?: string | undefined;
+  hostOptions?: ReadonlyArray<PullRequestFilterOption<string>>;
+  onHost?: (host: string | undefined) => void;
 }) {
   const gt = useGT();
   const [open, setOpen] = useState(false);
   const count = [
     props.state !== "open",
-    props.involvement !== "all",
+    // "For you" is the default and shows as chips of its own.
+    props.involvement !== "all" && props.involvement !== "for-you",
     props.hiddenProjects.size > 0,
     props.assignee,
+    props.host,
     ...props.labels,
   ].filter(Boolean).length;
   // Read when the menu opens, not with every listing: one request per scope.
   const scopes = open ? props.scopes : [];
   return (
     <Menu onOpenChange={setOpen}>
-      <MenuTrigger render={<Button variant="outline" />}>
-        <ListFilterIcon className="size-4" />
-        <span>
-          <T>Filters</T>
-        </span>
-        {count > 0 ? (
-          <span className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground tabular-nums">
-            {count}
-          </span>
-        ) : null}
-      </MenuTrigger>
+      <CapyMenuIconButton label={gt`Filters`} icon={FunnelIcon} count={count} />
       <MenuPopup align="end" side="bottom">
         <PullRequestFilterRadioSubmenu
           label={gt({ context: "issue state filter" })`State`}
@@ -97,6 +92,14 @@ export function IssueFiltersMenu(props: {
           options={props.involvementOptions}
           onChange={props.onInvolvement}
         />
+        {props.hostOptions && props.hostOptions.length > 1 && props.onHost ? (
+          <PullRequestFilterRadioSubmenu
+            label={gt`Tracker`}
+            value={props.host ?? ""}
+            options={props.hostOptions}
+            onChange={(host) => props.onHost?.(host || undefined)}
+          />
+        ) : null}
         {props.projects.length > 0 || props.hiddenProjects.size > 0 ? (
           <ProjectsSubmenu searchable={props.projects.length > PROJECT_SEARCH_THRESHOLD}>
             <MenuSubTrigger>

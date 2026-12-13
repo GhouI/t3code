@@ -21,6 +21,7 @@ import {
   RefreshCwIcon,
   TimerIcon,
   Trash2Icon,
+  UserPlusIcon,
 } from "lucide-react";
 
 import { useThreadActionMenu } from "../hooks/useThreadActionMenu";
@@ -52,6 +53,7 @@ const ICONS: Record<string, LucideIcon> = {
   "refresh-cw": RefreshCwIcon,
   timer: TimerIcon,
   trash: Trash2Icon,
+  "user-plus": UserPlusIcon,
 };
 
 // The palette has its own rows for these, and no inline title editor for rename.

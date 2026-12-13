@@ -1,6 +1,7 @@
 import { useGT } from "gt-react";
-import { HistoryIcon, SearchIcon, SquarePenIcon, XIcon } from "lucide-react";
+import { HistoryIcon, PlusIcon, SearchIcon, XIcon } from "lucide-react";
 import {
+  useState,
   type ComponentProps,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
@@ -59,30 +60,51 @@ export function SidebarThreadHeader({
     ? gt`New thread (${{ shortcut: newThreadShortcutLabel }})`
     : gt`New thread`;
 
+  // Capy shows a "Threads" section heading; search opens in its place and stays open while it
+  // has a query. The input stays mounted so the search shortcut can always focus it.
+  const [searchFocused, setSearchFocused] = useState(false);
+  const searchOpen = searchFocused || isSearching;
+
   return (
-    <div className="isolate flex items-center gap-1">
-      <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-within:bg-sidebar-row-hover focus-within:text-sidebar-foreground focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70">
-        <SearchIcon className="size-4 shrink-0 text-(--sidebar-icon-color)" />
-        <SidebarInput
-          ref={searchInputRef}
-          nativeInput
-          type="search"
-          value={searchQuery}
-          onChange={(event) => onSearchQueryChange(event.currentTarget.value)}
-          onKeyDown={onSearchKeyDown}
-          placeholder={gt({ context: "search field placeholder" })`Search`}
-          aria-label={gt`Search threads`}
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded={resultsVisible}
-          aria-controls={resultsVisible ? "sidebar-thread-search-results" : undefined}
-          aria-activedescendant={
-            activeResultExists
-              ? `sidebar-thread-search-result-${activeSearchResultIndex}`
-              : undefined
-          }
-          className="min-w-0 flex-1"
-        />
+    <div className="isolate flex h-8 items-center gap-1 pb-1" data-capy-section-header="">
+      {searchOpen ? null : (
+        <span className="min-w-0 flex-1 truncate px-2 text-ui font-medium text-sidebar-foreground select-none">
+          {gt({ context: "sidebar section heading for the thread list" })`Threads`}
+        </span>
+      )}
+      <div
+        className={cn(
+          "relative flex h-7 min-w-0 items-center gap-2 rounded-md text-sm font-medium text-sidebar-muted-foreground",
+          searchOpen
+            ? "flex-1 bg-sidebar-row-hover px-2 text-sidebar-foreground ring-1 ring-inset ring-ring/50"
+            : "w-7 shrink-0 justify-center hover:bg-sidebar-row-hover hover:text-sidebar-foreground",
+        )}
+      >
+        <SearchIcon className="pointer-events-none size-3.5 shrink-0 text-(--sidebar-icon-color)" />
+        <span className={searchOpen ? "contents" : "absolute inset-0 cursor-pointer opacity-0"}>
+          <SidebarInput
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setSearchFocused(false)}
+            ref={searchInputRef}
+            nativeInput
+            type="search"
+            value={searchQuery}
+            onChange={(event) => onSearchQueryChange(event.currentTarget.value)}
+            onKeyDown={onSearchKeyDown}
+            placeholder={gt({ context: "search field placeholder" })`Search`}
+            aria-label={gt`Search threads`}
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={resultsVisible}
+            aria-controls={resultsVisible ? "sidebar-thread-search-results" : undefined}
+            aria-activedescendant={
+              activeResultExists
+                ? `sidebar-thread-search-result-${activeSearchResultIndex}`
+                : undefined
+            }
+            className={searchOpen ? "min-w-0 flex-1" : "size-full"}
+          />
+        </span>
         {history.queries.length > 0 ? (
           <Menu>
             <MenuTrigger
@@ -147,7 +169,7 @@ export function SidebarThreadHeader({
           disabled={newThreadDisabled}
           onClick={onNewThread}
         >
-          <SquarePenIcon />
+          <PlusIcon />
         </SidebarHeaderIconButton>
       </div>
     </div>

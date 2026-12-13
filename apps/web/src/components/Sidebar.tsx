@@ -273,6 +273,10 @@ import {
   useSidebarOutlines,
 } from "./sidebar/SidebarThreadGroup";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
+import { CapySidebarCaptains } from "./capy/CapySidebarCaptains";
+import { setThreadCaptain } from "../capy/captains";
+import { captainOf, withoutCaptainThreads } from "../capy/captains.logic";
+import { CAPTAINS_SHOW_CREW_KEY, openCaptainDialog } from "../capy/captainsStore";
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
@@ -1176,10 +1180,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const isSearchingThreads = threadSearchQuery.trim().length > 0;
   const threads = useQuietThreadShells(isSearchingThreads);
   const promotingDraftThreadKeys = usePromotingDraftThreadKeys();
+  // Captains have their own section; their crew joins Threads only when the user asks.
+  const [showCaptainCrew] = useLocalStorage(CAPTAINS_SHOW_CREW_KEY, false, Schema.Boolean);
+  const unlistedCaptainThreads = withoutCaptainThreads(threads, showCaptainCrew);
   const listedThreads =
     promotingDraftThreadKeys.length === 0
-      ? threads
-      : threads.map((thread) =>
+      ? unlistedCaptainThreads
+      : unlistedCaptainThreads.map((thread) =>
           promotingDraftThreadKeys.includes(threadShellKey(thread))
             ? asLaunchingThread(thread)
             : thread,
@@ -3161,6 +3168,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               ...(readEnvironmentThreadGroupsEnabled(thread.environmentId)
                 ? { grouped: !!thread.group }
                 : {}),
+              isCaptain: captainOf(thread) !== null,
               branch: thread.branch ?? null,
               isPinned,
               isSettled,
@@ -3221,6 +3229,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             return;
           case "ungroup":
             void setThreadGroups(ungrouped([thread]));
+            return;
+          case "make-captain":
+            openCaptainDialog({ mode: "promote", ref: threadRef });
+            return;
+          case "unmake-captain":
+            void setThreadCaptain(threadRef, null);
             return;
           case "popout":
             if (wasPoppedOut) closeThreadPopout(threadRef);
@@ -3497,7 +3511,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
   return (
     <SidebarFolderDrop>
-      <SidebarChromeHeader isElectron={isElectron} />
+      <div className="md:hidden">
+        <SidebarChromeHeader isElectron={isElectron} />
+      </div>
+      <CapySidebarCaptains />
       <SidebarContent
         ref={sidebarContentRef}
         className="min-h-full"
