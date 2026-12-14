@@ -22,6 +22,7 @@ import { memo } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 
 import { useAtomValue } from "@effect/atom-react";
+import { AsyncResult } from "effect/reactivity";
 import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
 import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
 import { shortcutLabelForCommand } from "../../keybindings";
@@ -37,7 +38,9 @@ import {
   usePrimaryEnvironmentId,
   usePullRequestsSupported,
 } from "../../state/environments";
+import { useEnvironmentQuerySelector } from "../../state/query";
 import { useEnvironmentGitHubLogin } from "../../state/session";
+import { sourceControlEnvironment } from "../../state/sourceControl";
 import { GitHubAvatar } from "../GitHubAvatar";
 import { T3Wordmark } from "../T3Wordmark";
 import {
@@ -58,6 +61,7 @@ import {
 import { readPullRequestListPreferences } from "../pullRequest/pullRequestListPreferences";
 import { readIssueListPreferences } from "../issue/issueListPreferences";
 import { SidebarThreadUndoNotice } from "./SidebarThreadUndoNotice";
+import { resolveAccountIdentity, sourceControlGitHubLogin } from "./accountIdentity.logic";
 import { SidebarHostPressureWarning } from "./SidebarHostPressureWarning";
 import { SidebarProviderUpdatePill } from "./SidebarProviderUpdatePill";
 import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUpdatePill";
@@ -239,7 +243,17 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const issuesSupported = useIssuesSupported();
   const [hiddenEntries] = useHiddenNavigationEntries();
   const pageLabel = useCapyPageLabel();
-  const githubLogin = useEnvironmentGitHubLogin(usePrimaryEnvironmentId());
+  const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const signInLogin = useEnvironmentGitHubLogin(primaryEnvironmentId);
+  // Asked only without a sign-in identity: discovery runs the host's source control CLIs.
+  const sourceControlLogin = useEnvironmentQuerySelector(
+    primaryEnvironmentId === null || signInLogin !== null
+      ? null
+      : sourceControlEnvironment.discovery({ environmentId: primaryEnvironmentId, input: {} }),
+    (result) => sourceControlGitHubLogin(AsyncResult.getOrElse(result, () => null)),
+  );
+  const identity = resolveAccountIdentity(signInLogin, sourceControlLogin);
+  const githubLogin = identity?.login ?? null;
   const closeMobileSidebar = () => {
     if (isMobile) setOpenMobile(false);
   };
@@ -296,7 +310,11 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
                         className="size-4"
                         fallback={<UserRoundIcon className="size-4 shrink-0" />}
                       />
-                      <span className="truncate">{gt`Signed in as @${{ login: githubLogin }}`}</span>
+                      <span className="truncate">
+                        {identity?.source === "sign-in"
+                          ? gt`Signed in as @${{ login: githubLogin }}`
+                          : gt`GitHub: @${{ login: githubLogin }}`}
+                      </span>
                     </span>
                   </MenuGroupLabel>
                 </MenuGroup>
