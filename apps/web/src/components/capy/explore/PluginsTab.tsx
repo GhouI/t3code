@@ -16,6 +16,7 @@ import { serverEnvironment } from "../../../state/server";
 import { useEnvironmentScope } from "../../../state/session";
 import { McpServerIcon } from "../../McpServerIcon";
 import { useMcpServerDialog } from "../../settings/McpServerDialog";
+import { BRAND_LOGOS } from "./brandLogos";
 import { ExploreGrid, ExploreItem, ExploreNotice, ExploreSection, ExploreTile } from "./ExploreKit";
 import { MCP_CATALOG, type McpCatalogEntry } from "./mcpCatalog";
 
@@ -78,13 +79,15 @@ export function PluginsTab({
     }
     const name = installedName(entry);
     const config = name === undefined ? undefined : configs[name];
+    const tile = <CatalogTile entry={entry} icon={iconOf.get(name ?? "")} />;
     if (name !== undefined && config !== undefined) {
-      servers.edit(name, config);
+      servers.edit(name, config, tile);
       return;
     }
     servers.importServer(
       { name: entry.name, transport: entry.transport, valuesToEnter: [], dropped: [], sources: [] },
       entry.name,
+      tile,
     );
   };
 
@@ -114,20 +117,17 @@ export function PluginsTab({
   );
 
   const renderEntry = (entry: McpCatalogEntry, description?: string) => {
-    const installed = installedName(entry) !== undefined;
-    const icon = iconOf.get(installedName(entry) ?? "");
+    const name = installedName(entry);
     return (
       <ExploreItem
         key={entry.name}
         onClick={() => openEntry(entry)}
         tile={
-          <ExploreTile installed={installed} {...(icon ? {} : { color: entry.color })}>
-            {icon ? <McpServerIcon icon={icon} className="size-6" /> : entry.brand.slice(0, 1)}
-          </ExploreTile>
+          <CatalogTile entry={entry} icon={iconOf.get(name ?? "")} installed={name !== undefined} />
         }
         title={entry.brand}
         description={description ?? messages(entry.description)}
-        trailing={installed ? gt`Added` : null}
+        trailing={name !== undefined ? gt`Added` : null}
       />
     );
   };
@@ -214,6 +214,45 @@ export function PluginsTab({
       {catalogSection("popular", gt`Popular`)}
       {servers.dialog}
     </>
+  );
+}
+
+/** The brand's mark on its colour, or its first letter; an added server's own icon wins. */
+function CatalogTile({
+  entry,
+  icon,
+  installed = false,
+}: {
+  entry: McpCatalogEntry;
+  icon: string | undefined;
+  installed?: boolean;
+}) {
+  const logo = BRAND_LOGOS[entry.name];
+  if (icon !== undefined) {
+    return (
+      <ExploreTile installed={installed} label={entry.brand}>
+        <McpServerIcon icon={icon} className="size-6" />
+      </ExploreTile>
+    );
+  }
+  if (logo === undefined) {
+    return (
+      <ExploreTile installed={installed} color={entry.color} label={entry.brand}>
+        {entry.brand.slice(0, 1)}
+      </ExploreTile>
+    );
+  }
+  return (
+    <ExploreTile installed={installed} color={logo.tile ?? logo.hex} label={entry.brand}>
+      <svg
+        viewBox={logo.viewBox ?? "0 0 24 24"}
+        fill={logo.tile === undefined ? "currentColor" : logo.hex}
+        aria-hidden
+        className="size-6"
+      >
+        <path d={logo.path} />
+      </svg>
+    </ExploreTile>
   );
 }
 
