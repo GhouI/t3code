@@ -1,7 +1,7 @@
 import type { AgentMcpServer, EnvironmentId, McpServerConfig } from "@t3tools/contracts";
 import { T, useGT, useMessages } from "gt-react";
 import { PlusIcon, XIcon } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 
 import { formatEnvironmentQueryError } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
@@ -33,10 +33,14 @@ import {
   type McpVariableDraft,
 } from "./mcpServerForm.logic";
 
-type Mode =
+type Mode = (
   | { readonly kind: "add" }
   | { readonly kind: "edit"; readonly name: string; readonly config: McpServerConfig }
-  | { readonly kind: "import"; readonly name: string; readonly server: AgentMcpServer };
+  | { readonly kind: "import"; readonly name: string; readonly server: AgentMcpServer }
+) & {
+  /** Shown beside the title, like a catalog entry's brand tile. */
+  readonly icon?: ReactNode;
+};
 
 /** Adding, editing and importing an environment's MCP servers, which every agent there gets. */
 export function useMcpServerDialog(options: {
@@ -74,8 +78,10 @@ export function useMcpServerDialog(options: {
   );
   return {
     add: () => open({ kind: "add" }),
-    edit: (name: string, config: McpServerConfig) => open({ kind: "edit", name, config }),
-    importServer: (server: AgentMcpServer, name: string) => open({ kind: "import", name, server }),
+    edit: (name: string, config: McpServerConfig, icon?: ReactNode) =>
+      open({ kind: "edit", name, config, icon }),
+    importServer: (server: AgentMcpServer, name: string, icon?: ReactNode) =>
+      open({ kind: "import", name, server, icon }),
     dialog,
   };
 }
@@ -167,13 +173,16 @@ function McpServerForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>
-          {mode.kind === "add"
-            ? gt`Add an MCP server`
-            : mode.kind === "edit"
-              ? gt`Edit ${{ server: mode.name }}`
-              : gt`Add ${{ server: mode.name }} to T3 Code`}
-        </DialogTitle>
+        <div className="flex items-center gap-3">
+          {mode.icon}
+          <DialogTitle>
+            {mode.kind === "add"
+              ? gt`Add an MCP server`
+              : mode.kind === "edit"
+                ? gt`Edit ${{ server: mode.name }}`
+                : gt`Add ${{ server: mode.name }} to T3 Code`}
+          </DialogTitle>
+        </div>
         <DialogDescription>
           {mode.kind === "import" ? (
             <T>Every agent gets it from T3 Code. The agent's own config stays as it is.</T>

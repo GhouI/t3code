@@ -2,6 +2,7 @@ import { CheckIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
+import { glyphColorOn } from "./brandLogos";
 
 /** Pieces shared by the Explore tabs: a titled section, a two-column grid and an item row. */
 
@@ -40,20 +41,27 @@ export function ExploreGrid({ children }: { children: ReactNode }) {
 export function ExploreTile({
   children,
   color,
+  label,
   installed = false,
 }: {
   children: ReactNode;
-  color?: string;
+  /** A `#rrggbb` fill; the letter or glyph on it is black or white, whichever reads. */
+  color?: string | undefined;
+  /** Names the tile for assistive tech; without it the tile is decorative. */
+  label?: string;
   installed?: boolean;
 }) {
   return (
-    <span className="relative flex size-10 shrink-0">
+    <span
+      className="relative flex size-10 shrink-0"
+      {...(label === undefined ? {} : { role: "img", "aria-label": label })}
+    >
       <span
         className={cn(
           "flex size-10 items-center justify-center overflow-hidden rounded-lg border border-border text-base font-semibold",
-          color ? "text-white" : "bg-secondary text-muted-foreground",
+          !color && "bg-secondary text-muted-foreground",
         )}
-        style={color ? { backgroundColor: color } : undefined}
+        style={color ? { backgroundColor: color, color: glyphColorOn(color) } : undefined}
       >
         {children}
       </span>

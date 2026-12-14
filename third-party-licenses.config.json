@@ -16,6 +16,21 @@
       ]
     },
     {
+      "bundles": ["desktop", "web"],
+      "license": "CC0-1.0",
+      "name": "Simple Icons",
+      "sourceUrl": "https://github.com/simple-icons/simple-icons",
+      "version": "16.41.0",
+      "generatedNotices": [
+        {
+          "licenseId": "CC0-1.0",
+          "preamble": [
+            "The brand marks in the Explore plugin catalog (apps/web/src/components/capy/explore/brandLogos.ts) are copied from Simple Icons 16.41.0:\nhttps://github.com/simple-icons/simple-icons\n\nSimple Icons is dedicated to the public domain under CC0 1.0 Universal. Each mark remains a trademark of its owner."
+          ]
+        }
+      ]
+    },
+    {
       "bundles": ["desktop", "mobile", "web"],
       "license": "MIT",
       "name": "GitHub gemoji alias data",
