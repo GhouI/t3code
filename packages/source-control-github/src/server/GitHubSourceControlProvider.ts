@@ -245,16 +245,30 @@ export const makeDiscovery = Effect.gen(function* () {
         },
         spec: { ...discovery, parseAuth: (input) => parseGitHubAuth(input, settings) },
       });
+      const variable = environmentTokenVariable(environment);
+      const isEnabled = (host: string) => settings.hosts[host]?.enabled !== false;
+      const usesGitHubDotCom =
+        isEnabled("github.com") &&
+        (settings.tokens["github.com"] ||
+          (appSignIn.enabled && settings.signIns["github.com"]) ||
+          variable !== null);
+      // A token saved for another host counts when neither github.com nor gh has a sign-in.
+      const host =
+        cli.auth.status === "authenticated" || usesGitHubDotCom
+          ? "github.com"
+          : (Object.keys(settings.tokens).find(
+              (name) => settings.tokens[name] && isEnabled(name),
+            ) ?? "github.com");
       const saved = yield* Effect.result(
-        requireSettingsSecretLiteral(settings.tokens["github.com"], current?.secretProviders ?? {}),
+        requireSettingsSecretLiteral(settings.tokens[host], current?.secretProviders ?? {}),
       );
-      if (Result.isFailure(saved) && settings.hosts["github.com"]?.enabled !== false) {
+      if (Result.isFailure(saved) && isEnabled(host)) {
         return offerAppSignIn({
           ...cli,
           status: "available" as const,
           auth: providerAuth({
             status: "unauthenticated",
-            host: "github.com",
+            host,
             detail: saved.failure.message,
           }),
         });
@@ -262,18 +276,17 @@ export const makeDiscovery = Effect.gen(function* () {
       const savedToken = Result.isSuccess(saved) && saved.success.trim() !== "";
       const signedIn =
         appSignIn.enabled && !savedToken && (settings.signIns["github.com"] ?? "").trim() !== "";
-      const variable = environmentTokenVariable(environment);
       const appName = GitHubClient.APP_SIGN_IN.appName;
       const tokenSource = savedToken
         ? "the token saved in Settings"
         : signedIn
           ? `the ${appName} sign-in`
           : variable;
-      if (tokenSource === null || settings.hosts["github.com"]?.enabled === false) {
+      if (tokenSource === null || !isEnabled(host)) {
         return offerAppSignIn(cli);
       }
       const viewer = yield* api
-        .rest({ host: "github.com", operation: "discovery", path: "user" })
+        .rest({ host, operation: "discovery", path: "user" })
         .pipe(Effect.result);
       const login = Result.isSuccess(viewer)
         ? Option.getOrUndefined(decodeViewer(viewer.success.body))?.login
@@ -287,7 +300,7 @@ export const makeDiscovery = Effect.gen(function* () {
             ? providerAuth({
                 status: "authenticated",
                 account: login,
-                host: "github.com",
+                host,
                 detail: savedToken
                   ? "Using the token saved in Settings; it overrides GH_TOKEN and the gh login."
                   : signedIn
@@ -297,12 +310,12 @@ export const makeDiscovery = Effect.gen(function* () {
             : Result.isFailure(viewer) && viewer.failure._tag !== "GitHubApiAuthenticationError"
               ? providerAuth({
                   status: "unknown",
-                  host: "github.com",
+                  host,
                   detail: `Could not check ${savedToken || signedIn ? tokenSource : `the token in ${tokenSource}`}: ${viewer.failure.message}`,
                 })
               : providerAuth({
                   status: "unauthenticated",
-                  host: "github.com",
+                  host,
                   detail: savedToken
                     ? "GitHub refused the token saved in Settings. Replace or remove it in Settings → Source control & issues."
                     : signedIn
